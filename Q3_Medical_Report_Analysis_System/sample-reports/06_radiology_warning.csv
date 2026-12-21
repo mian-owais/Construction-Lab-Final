@@ -1,0 +1,6 @@
+field,value
+report_id,RAD-203
+patient_id,P-206
+type,RADIOLOGY
+modality,Chest CT
+impression,Small 4mm pulmonary nodule observed; schedule follow-up scan in 6 months.

@@ -1,0 +1,5 @@
+report_id: RAD-201
+patient_id: P-204
+type: RADIOLOGY
+modality: Chest X-Ray
+impression: Clear lung fields with no pleural effusion or acute abnormality.

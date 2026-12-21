@@ -1,0 +1,8 @@
+{
+  "report_id": "BLD-103",
+  "patient_id": "P-203",
+  "type": "BLOOD_TEST",
+  "hemoglobin": 11.4,
+  "wbc": 10.2,
+  "glucose": 138
+}

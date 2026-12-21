@@ -1,0 +1,6 @@
+report_id: BLD-101
+patient_id: P-201
+type: BLOOD_TEST
+hemoglobin: 14.2 g/dL
+wbc: 6.8 x10^9/L
+glucose: 92 mg/dL
