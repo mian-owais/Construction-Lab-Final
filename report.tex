@@ -1,0 +1,1939 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------ packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{url}
+\usepackage{hyperref}
+
+% ------------------------------------------------------------------ colours
+\definecolor{accent}{HTML}{0B4F8A}
+\definecolor{okgreen}{HTML}{1B7F2A}
+\definecolor{partamber}{HTML}{B36B00}
+\definecolor{badred}{HTML}{B3261E}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeframe}{HTML}{D0D7DE}
+\definecolor{kwblue}{HTML}{0033B3}
+\definecolor{strred}{HTML}{A31515}
+\definecolor{cmtgreen}{HTML}{3D7A3D}
+\definecolor{boxfill}{HTML}{EEF3FA}
+\definecolor{termbg}{HTML}{F2F2F2}
+\definecolor{termframe}{HTML}{9A9A9A}
+
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={SE423L Final Lab - Codebase Audit and Rubric Compliance Report},
+  pdfauthor={Mian Muhammad Owais (2023316)}}
+
+% ------------------------------------------------------------------ layout
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.8em}{}[\vspace{-0.4em}\color{accent}\rule{\linewidth}{0.6pt}]
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.8em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small SE423L Final Lab -- Audit \& Rubric Compliance Report}
+\fancyhead[R]{\small Mian Muhammad Owais \textbar{} 2023316}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\captionsetup[figure]{name=Figure}
+
+% ------------------------------------------------------------------ tables
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.25}
+
+% ------------------------------------------------------------------ macros
+\DeclareRobustCommand{\met}{\textcolor{okgreen}{\textbf{Met}}}
+\DeclareRobustCommand{\partly}{\textcolor{partamber}{\textbf{Partial}}}
+\DeclareRobustCommand{\notmet}{\textcolor{badred}{\textbf{Not met}}}
+\DeclareRobustCommand{\metpart}{\textcolor{okgreen}{\textbf{Met}}\,/\,\textcolor{partamber}{\textbf{Partial}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newenvironment{evidence}{\par\medskip\noindent}{\par\medskip}
+\newcommand{\evidencebox}[2]{%
+  \fcolorbox{codeframe}{codebg}{\parbox{0.96\linewidth}{\small
+    \textbf{Screenshot:} \texttt{#1}\\[3pt]#2}}}
+
+% ------------------------------------------------------------------ listings
+\lstdefinestyle{base}{
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codeframe}, framesep=4pt,
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible, keepspaces=true,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  showstringspaces=false, tabsize=4,
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  xleftmargin=1.6em, aboveskip=0.6em, belowskip=0.6em
+}
+\lstdefinestyle{java}{style=base, language=Java,
+  keywordstyle=\color{kwblue}\bfseries,
+  stringstyle=\color{strred},
+  commentstyle=\color{cmtgreen}\itshape}
+\lstdefinestyle{shell}{style=base, numbers=none, xleftmargin=0pt,
+  morekeywords={}, keywordstyle=\color{kwblue}}
+\lstdefinestyle{plain}{style=base, numbers=none, xleftmargin=0pt}
+\lstdefinestyle{yaml}{style=base, keywordstyle=\color{kwblue}}
+\lstdefinestyle{term}{style=base, numbers=none, xleftmargin=0pt,
+  basicstyle=\ttfamily\scriptsize, backgroundcolor=\color{termbg},
+  rulecolor=\color{termframe}}
+
+% ================================================================== document
+\begin{document}
+
+% ------------------------------------------------------------------ title page
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\large\scshape Software Construction and Development Lab (SE423L)\par}
+  \vspace{0.4cm}
+  {\large Final Lab Examination -- Fall 2026\par}
+  \vspace{1.6cm}
+  {\color{accent}\rule{\linewidth}{1.2pt}\par}
+  \vspace{0.5cm}
+  {\Huge\bfseries Codebase Audit \&\\[4pt] Rubric Compliance Report\par}
+  \vspace{0.4cm}
+  {\Large Event Registration $\cdot$ Resume Screening $\cdot$ Medical Report Analysis\par}
+  \vspace{0.5cm}
+  {\color{accent}\rule{\linewidth}{1.2pt}\par}
+  \vspace{1.8cm}
+  \begin{tabular}{@{}P{4.4cm}P{9.2cm}@{}}
+    \toprule
+    \textbf{Name} & Mian Muhammad Owais \\
+    \textbf{Registration No.} & 2023316 \\
+    \textbf{Section} & Software Engineering \\
+    \textbf{Repository} & \url{https://github.com/mian-owais/Construction-Lab-Final} \\
+    \textbf{Commit audited} & \code{7239014} on branch \code{main} \\
+    \textbf{Date} & 21 December 2026 \\
+    \textbf{Environment} & Windows 11 Enterprise, Java 17.0.12 LTS, Apache Maven 3.10.2, Windows PowerShell \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+
+% =================================================================== 1
+\section{Introduction and Method}
+
+This report checks the three SE423L final lab projects against every requirement and deliverable on the exam question sheets. Each claim points to an exact file, symbol and line range in the repository at commit \code{7239014}.
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Rubric source:} the exam question sheets for Q1 (12 marks), Q2 (12 marks) and Q3 (6 marks).
+  \item \textbf{Build evidence:} every project was rebuilt and re-run on Windows for this report (Section~\ref{sec:coverage}). All test counts and demo outputs quoted below come from those runs.
+  \item \textbf{Terminal figures:} the real Windows PowerShell output of those runs.
+  \item \textbf{Code figures:} listings copied verbatim from the committed source; line numbers match the files.
+  \item \textbf{Project figures:} summaries of screenshots captured live from GitHub and the IDE; the original images are kept in \texttt{SS of Projects/} in the repository.
+\end{itemize}
+
+\textbf{Status legend:} \met{} = requirement satisfied with evidence; \partly{} = partially satisfied or weakly evidenced; \notmet{} = not satisfied or not evidenced.
+
+% =================================================================== 2
+\section{Executive Summary}
+
+\begin{xltabular}{\linewidth}{@{}P{1.9cm}P{2.8cm}C{1.0cm}C{1.6cm}LL@{}}
+\toprule
+\textbf{Question} & \textbf{Rubric part} & \textbf{Marks} & \textbf{Status} & \textbf{Key evidence} & \textbf{Main gap} \\
+\midrule
+\endhead
+\textbf{Q1} Event Registration & a) Design \& development & 2 & \met & Maven project; modules \code{session}, \code{registration}, \code{record}, \code{concurrency} & -- \\
+ & b) Concurrency \& async & 4 & \met & \code{ExecutorService}, \code{CompletableFuture}, \code{ArrayBlockingQueue} producer-consumer, \code{ReentrantLock} & Minor shutdown race (G-Q1-4) \\
+ & c) Testing, TDD, code quality & 3 & \partly & 8/8 JUnit tests pass; SonarQube for IDE used & Git history does not show the Red-Green-Refactor steps (G-Q1-1) \\
+ & d) Build automation, CI/CD, VCS & 3 & \metpart & Root workflow green on GitHub; three feature branches merged with \code{--no-ff} & No pull requests; single author; commits share one timestamp (G-Q1-2) \\
+\midrule
+\textbf{Q2} Resume Screening & a) OO refactoring & 4 & \metpart & Five smells documented; extracted interfaces and classes & Legacy baseline reconstructed, not supplied (G-Q2-1) \\
+ & b) Defensive programming & 4 & \metpart & Fail-fast validators, fail-safe retry/fallback, \code{assert}, JUL logging, audit trail & \code{null} skills give a raw NPE (G-Q2-2); loose ``bs'' check (G-Q2-3) \\
+ & c) Testing \& code quality & 4 & \met & 48/48 tests; EP/BVA, stub/spy/mock, integration, SonarQube & A few validation branches untested; SonarQube ``after'' screenshot pending \\
+\midrule
+\textbf{Q3} Medical Reports & a) Abstraction \& modularity & 2 & \metpart & Interface, abstract template, registry; upload, analysis and result modules & A new category still needs edits to two existing classes (G-Q3-1) \\
+ & b) Concurrent processing & 2 & \met & Fixed thread pool \code{ExecutorService} (4 workers); 9 reports in 543~ms & -- \\
+ & c) Integration \& demo & 2 & \met & 3 categories $\times$ 3 formats processed concurrently & Two classification defects reproduced (G-Q3-2, G-Q3-3) \\
+\bottomrule
+\end{xltabular}
+
+\textbf{Verdict.} Every required feature is implemented, and all builds and tests pass on Windows. The marks at risk are evidence-related rather than functional:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item \textbf{Q1(c):} the TDD steps are not visible in the commit history.
+  \item \textbf{Q2(a):} the ``existing source code'' was reconstructed rather than supplied.
+  \item \textbf{Q2(c):} the zero-issue SonarQube state after the fixes has not been screenshotted yet.
+\end{itemize}
+Three logic defects in input handling were also found and reproduced: two in Q3 and one in Q2 (Section~\ref{sec:gaps}, Figure~\ref{fig:x01}).
+
+% =================================================================== 3
+\section{Repository Architecture}
+
+\begin{lstlisting}[style=plain]
+2023316/                                  (git root, branch main)
++-- .github/workflows/ci.yml              CI for Q1, Q2 and Q3 (3 parallel jobs)
++-- Q1_Event_Registration_System/         Maven, Java 17, JUnit 5
+|   +-- src/main/java/com/se423l/event/{model,session,registration,record,concurrency}
++-- Q2_Resume_Screening_System/           Maven, Java 17, JUnit 5 + Mockito 5.12
+|   +-- legacy-baseline/com/se423l/resume/legacy/LegacyResumeScreener.java  (before; not compiled)
+|   +-- src/main/java/com/se423l/resume/{validation,parser,ai,scoring,audit,service,model,exception}
++-- Q3_Medical_Report_Analysis_System/    plain javac + build-and-run.ps1
+|   +-- src/main/java/com/se423l/medical/{upload,analysis,result,service,model}
++-- SS of Projects/                       project screenshots (GitHub, IDE, SonarQube)
++-- AUDIT_REPORT/                        audit working files
+\end{lstlisting}
+
+The workflow \path{.github/workflows/ci.yml} runs on every push to \code{main} or \code{feature/**} and on pull requests to \code{main} (lines 3--7). It has three jobs:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item \textbf{Q1 and Q2:} run \code{mvn -B test package}, then the demo (lines 28--32 and 59--63).
+  \item \textbf{Q3:} compiles with \code{javac} and runs the demo (lines 88--92).
+\end{itemize}
+All actions are on major version 5 (\code{checkout@v5}, \code{setup-java@v5}, \code{upload-artifact@v5}). Commit \code{7239014} made this change, which clears GitHub's Node.js~20 deprecation warnings.
+
+% =================================================================== 4
+\section{Q1 -- Event Registration System (12 Marks, CLO-3 P5, GA-4)}
+
+\subsection{System Design and Development (2 Marks) -- \texorpdfstring{\met}{Met}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.6cm}L@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} \\
+\midrule
+\endhead
+Java Event Registration System built with Maven & \path{Q1_Event_Registration_System/pom.xml} lines 1--66: JUnit 5.10.2 (lines 20, 24--29), compiler \code{release 17} (39--46), Surefire 3.2.5 (47--51), executable JAR with \code{mainClass} \code{com.se423l.event.Main} (52--63). \\
+Separate module: participant registration & \path{registration/RegistrationService.java}, \code{register()} lines 24--39. \\
+Separate module: session management & \path{session/SessionManager.java} lines 22--106. \\
+Separate module: registration records & \path{record/RegistrationRecordRepository.java} (interface, lines 11--19) and \path{record/InMemoryRegistrationRecordRepository.java} (lines 16--41). \\
+Modularity, high cohesion, low coupling & Dependencies are passed in through constructors (\code{RegistrationService} lines 19--22; \code{RegistrationPipeline} lines 37--51). The domain objects are immutable \code{final} classes that validate their own fields (\code{Participant} 13--26, \code{ConferenceSession} 11--24, \code{RegistrationRequest} 13--23, \code{RegistrationRecord} 18--33). The repository is reached only through its interface. \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=15]
+public class RegistrationService {
+    private final SessionManager sessionManager;
+    private final RegistrationRecordRepository recordRepository;
+
+    public RegistrationService(SessionManager sessionManager, RegistrationRecordRepository recordRepository) {
+        this.sessionManager = Objects.requireNonNull(sessionManager, "sessionManager must not be null.");
+        this.recordRepository = Objects.requireNonNull(recordRepository, "recordRepository must not be null.");
+    }
+
+    public RegistrationRecord register(RegistrationRequest request) {
+        Objects.requireNonNull(request, "request must not be null.");
+        RegistrationStatus status = sessionManager.tryReserveSeat(
+                request.getSessionId(), request.getParticipant().getParticipantId());
+
+        RegistrationRecord record = new RegistrationRecord(
+                request.getRequestId(),
+                request.getParticipant().getParticipantId(),
+                request.getSessionId(),
+                status,
+                describeOutcome(status, request.getSessionId()),
+                Thread.currentThread().getName(),
+                Instant.now());
+        recordRepository.save(record);
+        return record;
+    }
+
+    private String describeOutcome(RegistrationStatus status, String sessionId) {
+        return switch (status) {
+            case CONFIRMED -> "Seat reserved in session " + sessionId;
+            case DUPLICATE_REJECTED -> "Participant already registered for session " + sessionId;
+            case SESSION_FULL -> "Session " + sessionId + " has reached maximum capacity";
+            case SESSION_NOT_FOUND -> "Session " + sessionId + " does not exist";
+            case FAILED -> "Registration processing failed for session " + sessionId;
+        };
+    }
+\end{lstlisting}
+\captionof{figure}{Q1: the registration module asks \texttt{SessionManager} for a seat and saves the record through the repository interface.}\label{fig:q105}
+\end{evidence}
+
+\subsection{Advanced Concurrency and Asynchronous Programming (4 Marks) -- \texorpdfstring{\met}{Met}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.6cm}L@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} \\
+\midrule
+\endhead
+\code{ExecutorService} / thread pools & \path{RegistrationPipeline.java} lines 48--49: two \code{Executors.newFixedThreadPool} pools (producers and consumers) with named threads (\code{namedThreadFactory}, lines 156--163). \\
+\code{CompletableFuture} for asynchronous processing & \code{submitAsync()} (lines 63--73) returns a \code{CompletableFuture<RegistrationRecord>}. \code{processBatch()} (lines 75--82) joins them with \code{CompletableFuture.allOf(...)}. Consumers complete each future at lines 103 and 105. \\
+Producer-consumer architecture & A bounded \code{ArrayBlockingQueue} (line 46) provides backpressure. Producers call \code{put()} (line 86) and consumers call \code{take()} (line 96). One poison pill per consumer gives a clean shutdown (\code{QueuedRegistration} lines 12, 31--33; \code{close()} lines 126--142). \\
+Locks or semaphores to prevent exceeding session capacity & \code{SessionManager.SessionSlot.tryReserve()} lines 72--86: a per-session \code{ReentrantLock} guards the duplicate check, capacity check and insert as one atomic step, and is released in \code{finally}. The sessions map is a \code{ConcurrentHashMap} (line 23), so unrelated sessions never block each other. \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=63]
+    private static final class SessionSlot {
+        private final ConferenceSession session;
+        private final ReentrantLock lock = new ReentrantLock();
+        private final Set<String> enrolledParticipants = new HashSet<>();
+
+        SessionSlot(ConferenceSession session) {
+            this.session = session;
+        }
+
+        RegistrationStatus tryReserve(String participantId) {
+            lock.lock();
+            try {
+                if (enrolledParticipants.contains(participantId)) {
+                    return RegistrationStatus.DUPLICATE_REJECTED;
+                }
+                if (enrolledParticipants.size() >= session.getCapacity()) {
+                    return RegistrationStatus.SESSION_FULL;
+                }
+                enrolledParticipants.add(participantId);
+                return RegistrationStatus.CONFIRMED;
+            } finally {
+                lock.unlock();
+            }
+        }
+\end{lstlisting}
+\captionof{figure}{Q1: the per-session \texttt{ReentrantLock} makes the duplicate check, capacity check and insert one atomic step.}\label{fig:q101}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=29]
+public class RegistrationPipeline implements AutoCloseable {
+    private final RegistrationService registrationService;
+    private final BlockingQueue<QueuedRegistration> queue;
+    private final ExecutorService producerExecutor;
+    private final ExecutorService consumerExecutor;
+    private final int consumerCount;
+    private volatile boolean closed;
+
+    public RegistrationPipeline(
+            RegistrationService registrationService,
+            int queueCapacity,
+            int producerCount,
+            int consumerCount) {
+        if (queueCapacity < 1 || producerCount < 1 || consumerCount < 1) {
+            throw new IllegalArgumentException("Queue capacity, producerCount, and consumerCount must all be >= 1.");
+        }
+        this.registrationService = Objects.requireNonNull(registrationService, "registrationService must not be null.");
+        this.queue = new ArrayBlockingQueue<>(queueCapacity);
+        this.consumerCount = consumerCount;
+        this.producerExecutor = Executors.newFixedThreadPool(producerCount, namedThreadFactory("reg-producer-"));
+        this.consumerExecutor = Executors.newFixedThreadPool(consumerCount, namedThreadFactory("reg-consumer-"));
+        startConsumers();
+    }
+
+    private void startConsumers() {
+        for (int i = 0; i < consumerCount; i++) {
+            consumerExecutor.submit(this::consumeLoop);
+        }
+    }
+\end{lstlisting}
+\captionof{figure}{Q1: a bounded queue plus separate fixed thread pools for producers and consumers.}\label{fig:q102}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=59]
+    /**
+     * Asynchronously enqueues a registration request onto the bounded queue and returns
+     * a {@link CompletableFuture} completed by a consumer worker thread.
+     */
+    public CompletableFuture<RegistrationRecord> submitAsync(RegistrationRequest request) {
+        Objects.requireNonNull(request, "request must not be null.");
+        if (closed) {
+            CompletableFuture<RegistrationRecord> rejected = new CompletableFuture<>();
+            rejected.completeExceptionally(new IllegalStateException("RegistrationPipeline is already closed."));
+            return rejected;
+        }
+        CompletableFuture<RegistrationRecord> resultFuture = new CompletableFuture<>();
+        producerExecutor.submit(() -> enqueueRequest(request, resultFuture));
+        return resultFuture;
+    }
+
+    public List<RegistrationRecord> processBatch(List<RegistrationRequest> requests) {
+        List<CompletableFuture<RegistrationRecord>> futures = new ArrayList<>(requests.size());
+        for (RegistrationRequest request : requests) {
+            futures.add(submitAsync(request));
+        }
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        return futures.stream().map(CompletableFuture::join).toList();
+    }
+
+    private void enqueueRequest(RegistrationRequest request, CompletableFuture<RegistrationRecord> resultFuture) {
+        try {
+            queue.put(QueuedRegistration.of(request, resultFuture));
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            resultFuture.complete(failureRecord(request, "Producer interrupted while queuing request"));
+        }
+    }
+
+    private void consumeLoop() {
+        while (true) {
+            try {
+                QueuedRegistration item = queue.take();
+                if (item.isPoisonPill()) {
+                    return;
+                }
+                RegistrationRequest request = item.getRequest();
+                try {
+                    RegistrationRecord record = registrationService.register(request);
+                    item.getFuture().complete(record);
+                } catch (RuntimeException ex) {
+                    item.getFuture().complete(failureRecord(request, ex.getMessage()));
+                }
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+\end{lstlisting}
+\captionof{figure}{Q1: \texttt{CompletableFuture} submission, batch join and the consumer loop.}\label{fig:q103}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=125]
+    @Override
+    public void close() {
+        if (closed) {
+            return;
+        }
+        closed = true;
+        shutdownExecutor(producerExecutor);
+        // Enqueue one poison pill per consumer only after all producers have finished.
+        for (int i = 0; i < consumerCount; i++) {
+            try {
+                queue.put(QueuedRegistration.poisonPill());
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        shutdownExecutor(consumerExecutor);
+    }
+
+    private void shutdownExecutor(ExecutorService executor) {
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(15, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException ex) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
+\end{lstlisting}
+\captionof{figure}{Q1: shutdown with poison pills and \texttt{awaitTermination}.}\label{fig:q104}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=term]
+PS C:\Users\Cyber Lab\Desktop\2023316\Q1_Event_Registration_System> java -jar target\event-registration-system-1.0.0.jar
+=================================================================
+  University Event Registration System (SE423L Q1 Demo)
+=================================================================
+Started at       : 2026-12-21T05:49:40.268525Z
+Submitted reqs   : 18 (includes duplicates + overflow traffic)
+Pipeline config  : queue=16, producers=4, consumers=4
+
+--- Registration Outcomes ---
+[2026-12-21T05:49:40.282510700Z] thread=reg-consumer-1 req=REQ-A1  participant=P-1   session=SES-AI    status=CONFIRMED         
+[2026-12-21T05:49:40.282510700Z] thread=reg-consumer-2 req=REQ-A2  participant=P-2   session=SES-AI    status=CONFIRMED         
+[2026-12-21T05:49:40.282510700Z] thread=reg-consumer-4 req=REQ-A3  participant=P-3   session=SES-AI    status=CONFIRMED         
+[2026-12-21T05:49:40.282510700Z] thread=reg-consumer-3 req=REQ-A4  participant=P-4   session=SES-AI    status=CONFIRMED         
+[2026-12-21T05:49:40.282510700Z] thread=reg-consumer-2 req=REQ-A5  participant=P-5   session=SES-AI    status=CONFIRMED         
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-4 req=REQ-A6  participant=P-6   session=SES-AI    status=SESSION_FULL      
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-1 req=REQ-A7  participant=P-7   session=SES-AI    status=SESSION_FULL      
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-2 req=REQ-A8  participant=P-8   session=SES-AI    status=SESSION_FULL      
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-3 req=REQ-A9  participant=P-9   session=SES-AI    status=SESSION_FULL      
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-4 req=REQ-A10 participant=P-10  session=SES-AI    status=SESSION_FULL      
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-4 req=REQ-D1  participant=P-1   session=SES-AI    status=DUPLICATE_REJECTED
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-1 req=REQ-D2  participant=P-2   session=SES-AI    status=DUPLICATE_REJECTED
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-2 req=REQ-C1  participant=P-1   session=SES-CLOUD status=CONFIRMED         
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-2 req=REQ-C2  participant=P-2   session=SES-CLOUD status=CONFIRMED         
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-1 req=REQ-C3  participant=P-3   session=SES-CLOUD status=CONFIRMED         
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-2 req=REQ-C4  participant=P-4   session=SES-CLOUD status=CONFIRMED         
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-1 req=REQ-C5  participant=P-5   session=SES-CLOUD status=SESSION_FULL      
+[2026-12-21T05:49:40.284470700Z] thread=reg-consumer-4 req=REQ-C6  participant=P-6   session=SES-CLOUD status=SESSION_FULL      
+
+--- Final Session Occupancy ---
+  SES-AI    (Applied AI Systems  ): 5 / 5 seats filled (remaining=0)
+  SES-CLOUD (Cloud-Native Java   ): 4 / 4 seats filled (remaining=0)
+
+--- Status Summary ---
+  Counts : {CONFIRMED=9, SESSION_FULL=7, DUPLICATE_REJECTED=2}
+  Elapsed: 13 ms
+=================================================================
+\end{lstlisting}
+\captionof{figure}{Q1 concurrency demo: 18 requests on 4 consumer threads. SES-AI fills exactly 5/5 seats, SES-CLOUD 4/4, and both duplicates are rejected.}\label{fig:q110}
+\end{evidence}
+
+\subsection{Developer Testing, TDD and Code Quality (3 Marks) -- \texorpdfstring{\partly}{Partial}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.0cm}LC{1.6cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+\endhead
+JUnit: valid registrations & \code{SessionManagerTest.shouldAllowValidAndMultiSessionRegistrations}, lines 43--56. & \met \\
+JUnit: duplicate registrations & \code{shouldRejectDuplicateRegistration} (lines 58--69). Under contention: \code{shouldPreventDuplicateUnderConcurrency} (lines 146--189), where 50 threads produce exactly 1 confirmation. & \met \\
+JUnit: session capacity limits & \code{shouldRejectWhenSessionIsFull} (lines 71--86). Under contention: \code{shouldNeverExceedCapacityUnderHighConcurrency} (lines 96--144), where 100 threads race for 10 seats and exactly 10 are confirmed. & \met \\
+Pipeline tests & \code{RegistrationPipelineTest} lines 27--57 (21 requests through the pipeline) and 59--75 (a submission after close fails its future). & \met \\
+Red-Green-Refactor on at least one feature & \path{docs/TDD_NOTES.md} lines 1--18 describe three cycles for \code{SessionManager.tryReserveSeat}. & \partly{} (G-Q1-1) \\
+SonarQube or similar code-quality tool & SonarQube for IDE reports no issues on \code{SessionManager.java} (Figure~\ref{fig:ss101340}). \path{sonar-project.properties} is present. & \met \\
+\bottomrule
+\end{xltabular}
+
+Result: \textbf{8 tests run, 0 failures, 0 errors} (Figure~\ref{fig:q109}).
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=58]
+    @Test
+    @DisplayName("Duplicate registration for same participant and session is rejected")
+    void shouldRejectDuplicateRegistration() {
+        Participant p = new Participant("P-1", "Ayesha Khan", "ayesha@uni.edu");
+
+        RegistrationRecord first = service.register(new RegistrationRequest("REQ-1", p, "SES-1"));
+        RegistrationRecord second = service.register(new RegistrationRequest("REQ-2", p, "SES-1"));
+
+        assertEquals(RegistrationStatus.CONFIRMED, first.getStatus());
+        assertEquals(RegistrationStatus.DUPLICATE_REJECTED, second.getStatus());
+        assertEquals(1, sessionManager.getRegisteredCount("SES-1"));
+    }
+
+    @Test
+    @DisplayName("Sequential capacity limit rejects registrations once session is full")
+    void shouldRejectWhenSessionIsFull() {
+        Participant p1 = new Participant("P-1", "One", "one@uni.edu");
+        Participant p2 = new Participant("P-2", "Two", "two@uni.edu");
+        Participant p3 = new Participant("P-3", "Three", "three@uni.edu");
+
+        assertEquals(RegistrationStatus.CONFIRMED,
+                service.register(new RegistrationRequest("REQ-1", p1, "SES-2")).getStatus());
+        assertEquals(RegistrationStatus.CONFIRMED,
+                service.register(new RegistrationRequest("REQ-2", p2, "SES-2")).getStatus());
+        assertEquals(RegistrationStatus.SESSION_FULL,
+                service.register(new RegistrationRequest("REQ-3", p3, "SES-2")).getStatus());
+        assertEquals(2, sessionManager.getRegisteredCount("SES-2"));
+        assertEquals(0, sessionManager.getRemainingSeats("SES-2"));
+    }
+\end{lstlisting}
+\captionof{figure}{Q1: duplicate-registration and capacity-limit tests.}\label{fig:q106}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=96]
+    @Test
+    @DisplayName("100 concurrent threads racing for 10 seats confirm EXACTLY 10 with zero overflow")
+    void shouldNeverExceedCapacityUnderHighConcurrency() throws Exception {
+        int totalContenders = 100;
+        int workerThreads = 16;
+        int capacity = 10;
+        ExecutorService executor = Executors.newFixedThreadPool(workerThreads);
+        CountDownLatch readyGate = new CountDownLatch(workerThreads);
+        CountDownLatch startGun = new CountDownLatch(1);
+        AtomicInteger confirmed = new AtomicInteger();
+        AtomicInteger full = new AtomicInteger();
+
+        try {
+            List<Future<?>> futures = new ArrayList<>();
+            for (int i = 0; i < totalContenders; i++) {
+                final int id = i;
+                futures.add(executor.submit(() -> {
+                    Participant p = new Participant("P-" + id, "User " + id, "user" + id + "@uni.edu");
+                    RegistrationRequest req = new RegistrationRequest("REQ-" + id, p, "SES-1");
+                    readyGate.countDown();
+                    try {
+                        startGun.await();
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                    RegistrationStatus status = service.register(req).getStatus();
+                    if (status == RegistrationStatus.CONFIRMED) {
+                        confirmed.incrementAndGet();
+                    } else if (status == RegistrationStatus.SESSION_FULL) {
+                        full.incrementAndGet();
+                    }
+                }));
+            }
+            readyGate.await(5, TimeUnit.SECONDS);
+            startGun.countDown();
+            for (Future<?> f : futures) {
+                f.get(10, TimeUnit.SECONDS);
+            }
+        } finally {
+            executor.shutdown();
+            executor.awaitTermination(5, TimeUnit.SECONDS);
+        }
+
+        assertEquals(capacity, confirmed.get());
+        assertEquals(totalContenders - capacity, full.get());
+        assertEquals(capacity, sessionManager.getRegisteredCount("SES-1"));
+        assertEquals(0, sessionManager.getRemainingSeats("SES-1"));
+    }
+\end{lstlisting}
+\captionof{figure}{Q1: 100 threads race for 10 seats, released together by a \texttt{CountDownLatch} start signal.}\label{fig:q107}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=term]
+PS C:\Users\Cyber Lab\Desktop\2023316\Q1_Event_Registration_System> mvn -B test package
+[INFO] Building Event Registration System (SE423L Q1) 1.0.0
+[INFO]  T E S T S
+[INFO] Running com.se423l.event.RegistrationPipelineTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.se423l.event.RegistrationPipelineTest
+[INFO] Running com.se423l.event.SessionManagerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.se423l.event.SessionManagerTest
+[INFO] Results:
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: C:\Users\Cyber Lab\Desktop\2023316\Q1_Event_Registration_System\target\event-registration-system-1.0.0.jar
+[INFO] BUILD SUCCESS
+[INFO] Total time:  2.839 s
+\end{lstlisting}
+\captionof{figure}{Q1: \texttt{mvn -B test package} on Windows, 8 tests passing.}\label{fig:q109}
+\end{evidence}
+\begin{evidence}
+\evidencebox{Screenshot 2026-12-21 101340.png}{IDE with \texttt{SessionManager.java} (Q1) open at lines 1--27. The SonarQube for IDE \textbf{Problems} panel lists only the eight findings in \texttt{LegacyResumeScreener.java} and \texttt{ResumeScreeningService.java}; no finding is reported for \texttt{SessionManager.java} and its editor tab carries no issue badge.}
+\captionof{figure}{SonarQube for IDE with \texttt{SessionManager.java} open. None of the listed issues belong to the Q1 source.}\label{fig:ss101340}
+\end{evidence}
+
+\subsection{Build Automation, CI/CD and Version Control (3 Marks) -- \texorpdfstring{\metpart}{Met/Partial}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.0cm}LC{1.6cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+\endhead
+Maven automates compiling, testing and packaging & \path{pom.xml} lines 32--65. \code{mvn -B test package} produces \path{target/event-registration-system-1.0.0.jar} (Figure~\ref{fig:q109}). & \met \\
+GitHub Actions builds and tests on every push & \path{.github/workflows/ci.yml} lines 3--7 (triggers) and 10--39 (Q1 job). & \met \\
+Successful pipeline run & Run \#1 for commit \code{5cce720}: 3/3 jobs green in 46~s (Figures~\ref{fig:ss095059} and~\ref{fig:ss095249}). & \met \\
+Git branches and meaningful commits & Three \code{feature/*} branches merged with \code{--no-ff}, using conventional commit messages (Figures~\ref{fig:q111} and~\ref{fig:ss095738}). & \partly{} (G-Q1-2) \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=yaml, firstnumber=1]
+name: SE423L Final Lab CI
+
+on:
+  push:
+    branches: [ main, "feature/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  q1-event-registration:
+    name: Q1 -- Event Registration System (Maven Test & Package)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Q1_Event_Registration_System
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: Q1_Event_Registration_System/pom.xml
+
+      - name: Build, test, and package Q1
+        run: mvn -B test package
+
+      - name: Run Q1 concurrency demo
+        run: java -jar target/event-registration-system-1.0.0.jar
+
+      - name: Upload Q1 Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: q1-surefire-reports
+          path: Q1_Event_Registration_System/target/surefire-reports/
+\end{lstlisting}
+\captionof{figure}{Workflow triggers and the Q1 job in \texttt{.github/workflows/ci.yml}.}\label{fig:q108}
+\end{evidence}
+\begin{evidence}
+\evidencebox{Screenshot 2026-12-21 095059.png}{GitHub repository \textbf{mian-owais/Construction-Lab-Final} $\rightarrow$ \textbf{Actions} $\rightarrow$ \textbf{All workflows}. One workflow run is listed: \emph{merge: integrate Q1 event registration system and CI pipeline}, workflow \emph{SE423L Final Lab CI} run \#1, commit \texttt{5cce720} pushed by \texttt{mian-owais} to \texttt{main}. Status: \textbf{success} (green check); duration 46~s.}
+\captionof{figure}{GitHub Actions: workflow run list for \emph{SE423L Final Lab CI}.}\label{fig:ss095059}
+\end{evidence}
+\begin{evidence}
+\evidencebox{Screenshot 2026-12-21 095249.png}{Run \#1 summary page. Triggered via push of commit \texttt{5cce720} to \texttt{main}; \textbf{Status: Success}; total duration 46~s; 2 artifacts. Jobs (all passed): \emph{Q1 -- Event Registration System (Maven Test \& Package)} 23~s; \emph{Q2 -- Resume Screening System (Maven Test \& Package)} 18~s; \emph{Q3 -- Medical Report Analysis System (Compile \& Demo)} 11~s. Annotations: 6 warnings about Node.js~20 deprecation and \texttt{actions/setup-java@v4} (later resolved in commit \texttt{7239014}).}
+\captionof{figure}{GitHub Actions: run \#1 summary, three jobs succeeded in 46~s.}\label{fig:ss095249}
+\end{evidence}
+\begin{evidence}
+\evidencebox{Screenshot 2026-12-21 095738.png}{GitHub \textbf{Insights} $\rightarrow$ \textbf{Network}. On 21~December, three branches -- \texttt{feature/q3-medical-report-analysis}, \texttt{feature/q2-resume-screening} and \texttt{feature/q1-event-registration-and-ci} -- each branch from \texttt{main} and are merged back into \texttt{main} in sequence; the \texttt{main} label sits on the final merge.}
+\captionof{figure}{GitHub Insights network graph: three feature branches merged into \texttt{main}.}\label{fig:ss095738}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=term]
+PS C:\Users\Cyber Lab\Desktop\2023316> git log --graph --oneline --all --decorate
+* 7239014 (HEAD -> main, origin/main) fix(q2,ci): resolve SonarQube findings and deprecated GitHub Actions
+*   5cce720 merge: integrate Q1 event registration system and CI pipeline
+|\  
+| * 8704f11 (origin/feature/q1-event-registration-and-ci, feature/q1-event-registration-and-ci) feat(q1,ci): add concurrent event registration system, TDD notes, and GitHub Actions CI
+|/  
+*   e0f82e6 merge: integrate Q2 refactored resume screening system
+|\  
+| * d131d63 (origin/feature/q2-resume-screening, feature/q2-resume-screening) feat(q2): refactor resume screening with defensive programming and tests
+|/  
+*   6abbd45 merge: integrate Q3 medical report analysis system
+|\  
+| * 5890787 (origin/feature/q3-medical-report-analysis, feature/q3-medical-report-analysis) feat(q3): implement modular concurrent medical report analysis system
+|/  
+* 7489ad5 chore: initialize repository with .gitignore and overview README
+
+PS C:\Users\Cyber Lab\Desktop\2023316> git branch -a
+  feature/q1-event-registration-and-ci
+  feature/q2-resume-screening
+  feature/q3-medical-report-analysis
+* main
+  remotes/origin/feature/q1-event-registration-and-ci
+  remotes/origin/feature/q2-resume-screening
+  remotes/origin/feature/q3-medical-report-analysis
+  remotes/origin/main
+\end{lstlisting}
+\captionof{figure}{Local branch graph (\texttt{git log --graph --oneline --all}).}\label{fig:q111}
+\end{evidence}
+
+\subsection{Q1 Deliverables Checklist}
+
+\begin{xltabular}{\linewidth}{@{}C{0.7cm}P{6.4cm}C{1.4cm}L@{}}
+\toprule
+\textbf{No.} & \textbf{Deliverable} & \textbf{Status} & \textbf{Location} \\
+\midrule
+\endhead
+1 & Complete Java Maven project with source code & \met & \path{Q1_Event_Registration_System/} \\
+2 & GitHub repository link & \met & \url{https://github.com/mian-owais/Construction-Lab-Final} \\
+3 & JUnit test cases and execution results & \met & \path{src/test/}; Figure~\ref{fig:q109} \\
+4 & GitHub Actions workflow file and successful pipeline screenshot & \met & \path{.github/workflows/ci.yml}; Figure~\ref{fig:ss095249} \\
+5 & Brief demonstration of concurrent registration processing & \met & Figure~\ref{fig:q110}; \path{docs/CONCURRENCY_DEMO.md} \\
+\bottomrule
+\end{xltabular}
+
+% =================================================================== 5
+\section{Q2 -- AI-Based Resume Screening System (12 Marks, CLO-2 P4, GA-4)}
+
+\subsection{Object-Oriented Refactoring (4 Marks) -- \texorpdfstring{\metpart}{Met/Partial}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.2cm}L@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} \\
+\midrule
+\endhead
+Identify at least three code smells and apply refactorings & \path{docs/REFACTORING_REPORT.md} lines 8--14 list five smells (Long Method / God Class, Duplicated Code, Feature Envy / Tight Coupling, Poor Encapsulation / Magic Numbers, Swallowed Exceptions), each with a named refactoring. They are visible in \code{LegacyResumeScreener.java} lines 28--110 (Figure~\ref{fig:q201}). \\
+Abstraction and encapsulation & Interfaces: \code{ResumeParser}, \code{AiEvaluator}, \code{ScoringPolicy}, \code{AuditLogger}. Immutable value objects: \code{ParsedResume} (defensive unmodifiable set, lines 29--30), \code{ScreeningResult}, \code{AuditEvent}. All fields are \code{private final}. \\
+Duplicated and lengthy methods become small reusable components & The extension check, previously duplicated at legacy lines 41 and 84, now lives in \code{ResumeFormat.fromFileName()} lines 25--37 (Figure~\ref{fig:q206}). Skill matching, previously at legacy lines 49--53 and 91--95, is now \code{DefaultResumeParser} lines 22--30 and \code{WeightedScoringPolicy.calculateSkillScore} lines 22--39. The long \code{screenResume} is now a thin orchestrator, \code{ResumeScreeningService.screenCandidate} (lines 57--115). \\
+Improve cohesion, reduce coupling & All six collaborators are injected through the \code{ResumeScreeningService} constructor (lines 42--55). Magic numbers became named constants (\code{WeightedScoringPolicy} lines 13--20, Figure~\ref{fig:q207}). \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=28]
+public class LegacyResumeScreener {
+    public List<Map<String, Object>> history = new ArrayList<>();
+    public String lastError = "";
+    private final SimpleAiClient ai = new SimpleAiClient();
+
+    public double screenResume(String name, String email, int years, String fileName, String content,
+                               List<String> requiredSkills) {
+        // Smell: Weak inline validation; returns magic number -1 instead of failing fast.
+        if (fileName == null || content == null) {
+            lastError = "bad input";
+            return -1;
+        }
+        // Smell: Duplicated extension checking (also repeated in batchScreen below).
+        if (!fileName.endsWith(".txt") && !fileName.endsWith(".pdf") && !fileName.endsWith(".docx")) {
+            System.out.println("Unsupported file");
+            return -1;
+        }
+
+        // Smell: Parsing, scoring, AI evaluation, persistence, and I/O all inside one method.
+        String lower = content.toLowerCase();
+        int matched = 0;
+        for (String s : requiredSkills) {
+            if (lower.contains(s.toLowerCase())) {
+                matched++;
+            }
+        }
+        double skillScore = requiredSkills.isEmpty() ? 0 : ((double) matched / requiredSkills.size()) * 100.0;
+        double expScore = Math.min(years * 10.0, 100.0); // Magic numbers
+
+        double aiScore;
+        try {
+            aiScore = ai.callRemoteAi(content);
+        } catch (Exception e) {
+            // Smell: Swallowed exception, no structured logging, no retry or fallback audit record.
+            e.printStackTrace();
+            return 0;
+        }
+
+        double total = (skillScore * 0.5) + (expScore * 0.2) + (aiScore * 0.3); // Magic weights
+        String status = total >= 70 ? "SHORTLISTED" : (total >= 50 ? "REVIEW" : "REJECTED");
+
+        Map<String, Object> row = new HashMap<>();
+        row.put("name", name);
+        row.put("email", email);
+        row.put("score", total);
+        row.put("status", status);
+        history.add(row);
+        System.out.println(name + " => " + status + " (" + total + ")");
+        return total;
+    }
+\end{lstlisting}
+\captionof{figure}{Q2 legacy baseline with its smells highlighted: public mutable fields, magic return codes, duplicated checks, swallowed exception, magic weights, nested ternary and \texttt{System.out}.}\label{fig:q201}
+\end{evidence}
+\begin{evidence}
+\evidencebox{Screenshot 2026-12-21 101232.png}{SonarQube for IDE, \textbf{Problems (8)}. \texttt{LegacyResumeScreener.java} (6): \texttt{java:S1598} file path does not match package name (Ln~1); \texttt{java:S106} replace \texttt{System.out} by a logger (Ln~33); \texttt{java:S4507} debug feature \texttt{printStackTrace} (Ln~53); \texttt{java:S3358} nested ternary (Ln~58); \texttt{java:S106} (Ln~66); \texttt{java:S112} generic exception (Ln~96). \texttt{ResumeScreeningService.java} (2): \texttt{java:S2139} log-and-rethrow at Ln~65 and Ln~78.}
+\captionof{figure}{SonarQube for IDE before the fixes: six findings on the legacy baseline and two S2139 findings on the service.}\label{fig:ss101232}
+\end{evidence}
+\begin{evidence}
+\evidencebox{Screenshot 2026-12-21 101303.png}{Same SonarQube for IDE \textbf{Problems (8)} list as the previous figure, with the editor scrolled to \texttt{ResumeScreeningService.java} lines 72--95, showing the \texttt{catch (ResumeScreeningException ex)} block (lines 78--83) that logged and rethrew the exception -- the source of the two \texttt{java:S2139} findings.}
+\captionof{figure}{SonarQube for IDE before the fixes, with the S2139 catch blocks in \texttt{ResumeScreeningService} visible.}\label{fig:ss101303}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=10]
+public enum ResumeFormat {
+    TXT(".txt"),
+    PDF(".pdf"),
+    DOCX(".docx");
+
+    private final String extension;
+
+    ResumeFormat(String extension) {
+        this.extension = extension;
+    }
+
+    public String getExtension() {
+        return extension;
+    }
+
+    public static ResumeFormat fromFileName(String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            throw new UnsupportedFormatException("Resume file name must not be null or blank.");
+        }
+        String normalized = fileName.trim().toLowerCase(Locale.ROOT);
+        for (ResumeFormat format : values()) {
+            if (normalized.endsWith(format.extension)) {
+                return format;
+            }
+        }
+        throw new UnsupportedFormatException(
+                "Unsupported resume format: '" + fileName + "'. Supported formats: .txt, .pdf, .docx");
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: the file-format check now lives in one place.}\label{fig:q206}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=12]
+public class WeightedScoringPolicy implements ScoringPolicy {
+    public static final double SKILL_WEIGHT = 0.50;
+    public static final double EXPERIENCE_WEIGHT = 0.20;
+    public static final double AI_WEIGHT = 0.30;
+
+    public static final double POINTS_PER_YEAR = 10.0;
+    public static final double SHORTLIST_THRESHOLD = 70.0;
+    public static final double REVIEW_THRESHOLD = 50.0;
+    public static final double MAX_SCORE = 100.0;
+
+    @Override
+    public double calculateSkillScore(ParsedResume parsedResume, List<String> requiredSkills) {
+        if (requiredSkills == null || requiredSkills.isEmpty()) {
+            return 0.0;
+        }
+        long matched = requiredSkills.stream()
+                .filter(skill -> skill != null && !skill.isBlank())
+                .map(skill -> skill.trim().toLowerCase(Locale.ROOT))
+                .distinct()
+                .filter(parsedResume.getDetectedSkills()::contains)
+                .count();
+        long uniqueRequired = requiredSkills.stream()
+                .filter(skill -> skill != null && !skill.isBlank())
+                .map(skill -> skill.trim().toLowerCase(Locale.ROOT))
+                .distinct()
+                .count();
+        return uniqueRequired == 0 ? 0.0 : clamp(((double) matched / uniqueRequired) * MAX_SCORE);
+    }
+
+    @Override
+    public double calculateExperienceScore(CandidateInfo candidate) {
+        return clamp(candidate.getYearsOfExperience() * POINTS_PER_YEAR);
+    }
+
+    @Override
+    public double calculateTotalScore(double skillScore, double experienceScore, double aiScore) {
+        double raw = (skillScore * SKILL_WEIGHT)
+                + (experienceScore * EXPERIENCE_WEIGHT)
+                + (aiScore * AI_WEIGHT);
+        return Math.round(clamp(raw) * 100.0) / 100.0;
+    }
+
+    @Override
+    public ScreeningStatus classify(double totalScore, boolean usedAiFallback) {
+        if (usedAiFallback) {
+            return ScreeningStatus.MANUAL_REVIEW_FALLBACK;
+        }
+        if (totalScore >= SHORTLIST_THRESHOLD) {
+            return ScreeningStatus.SHORTLISTED;
+        }
+        if (totalScore >= REVIEW_THRESHOLD) {
+            return ScreeningStatus.UNDER_REVIEW;
+        }
+        return ScreeningStatus.REJECTED;
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: named weights and thresholds replace the magic numbers.}\label{fig:q207}
+\end{evidence}
+
+\subsection{Defensive Programming and Error Handling (4 Marks) -- \texorpdfstring{\metpart}{Met/Partial}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.0cm}LC{1.6cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+\endhead
+Validate candidate information & \code{CandidateValidator.validate()} lines 16--35: null candidate, blank ID or name, email pattern (lines 13--14), experience within $[0,40]$. & \met \\
+Validate uploaded resumes & \code{ResumeValidator.validateUpload()} lines 15--36: null upload, format, blank content, length within $[20,50000]$. \code{validateParsedResume()} lines 38--51: Education, Experience and at least one skill. & \met \\
+Handle incomplete resumes, unsupported formats and AI failures & Hierarchy: \code{ResumeScreeningException} with subclasses \code{IncompleteResumeException}, \code{UnsupportedFormatException}, \code{InvalidCandidateException} and \code{AiEvaluationException}. AI failures are retried and fall back in \code{ResilientAiEvaluator} lines 36--66. & \met \\
+Use assertions and exceptions appropriately & Exceptions guard external input. \code{assert} guards internal invariants in \code{ResumeScreeningService} lines 72, 86--88 and 94--95. Assertions are enabled in tests (\path{pom.xml} line 60) and in the CI demo (\code{java -ea}, workflow line 63). & \met \\
+Meaningful logging and audit trails & \code{java.util.logging} in \code{ResilientAiEvaluator} (lines 45--46, 58--59) and \code{ResumeScreeningService} (lines 112--113). A structured \code{InMemoryAuditTrail} records five kinds of audit event; the demo shows nine events (Figure~\ref{fig:q214}). & \met \\
+Fail-fast or fail-safe handling of invalid applications & \textbf{Fail-fast:} validation runs before parsing or AI (\code{screenCandidate} lines 61--68), and a mock test proves the parser and AI are never called (Figure~\ref{fig:q210}). \textbf{Fail-safe:} an AI outage gives \code{MANUAL_REVIEW_FALLBACK} with a neutral score of 50. & \met \\
+Robustness to every invalid input & A \code{null} \code{requiredSkills} list escapes as a raw \code{NullPointerException} with no audit entry. & \partly{} (G-Q2-2) \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=57]
+    public ScreeningResult screenCandidate(
+            CandidateInfo candidate, ResumeUpload upload, List<String> requiredSkills) {
+        String candidateId = candidate == null ? "UNKNOWN" : candidate.getCandidateId();
+
+        // 1. Fail-fast validation before touching parser or AI evaluator.
+        try {
+            candidateValidator.validate(candidate);
+            resumeValidator.validateUpload(upload);
+        } catch (ResumeScreeningException ex) {
+            recordValidationRejection(candidateId, "Fail-fast rejection", ex.getMessage());
+            throw ex;
+        }
+
+        // 2. Parse resume & validate mandatory completeness sections.
+        ParsedResume parsed = resumeParser.parse(upload, requiredSkills);
+        assert parsed != null : "Invariant violation: ResumeParser returned null after valid upload";
+
+        try {
+            resumeValidator.validateParsedResume(parsed);
+        } catch (ResumeScreeningException ex) {
+            recordValidationRejection(candidate.getCandidateId(), "Incomplete resume rejected", ex.getMessage());
+            throw ex;
+        }
+
+        auditLogger.record(candidate.getCandidateId(), AuditAction.RESUME_PARSED, "OK",
+                "Format=" + parsed.getFormat() + ", matchedSkills=" + parsed.getDetectedSkills());
+
+        // 3. Evaluate via AI (fail-safe when wrapped with ResilientAiEvaluator).
+        AiEvaluationResult aiResult = aiEvaluator.evaluate(candidate, parsed);
+        assert aiResult != null : "Invariant violation: AiEvaluator returned null";
+        assert aiResult.getScore() >= 0.0 && aiResult.getScore() <= 100.0
+                : "Invariant violation: AI score out of [0, 100]: " + aiResult.getScore();
+
+        // 4. Compute weighted score and classify outcome.
+        double skillScore = scoringPolicy.calculateSkillScore(parsed, requiredSkills);
+        double experienceScore = scoringPolicy.calculateExperienceScore(candidate);
+        double totalScore = scoringPolicy.calculateTotalScore(skillScore, experienceScore, aiResult.getScore());
+        assert totalScore >= 0.0 && totalScore <= 100.0
+                : "Invariant violation: Total score out of [0, 100]: " + totalScore;
+
+        ScreeningStatus status = scoringPolicy.classify(totalScore, aiResult.isFallback());
+\end{lstlisting}
+\captionof{figure}{Q2: orchestration with fail-fast validation, audit-and-rethrow (no log-and-rethrow) and invariant assertions.}\label{fig:q202}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=35]
+    @Override
+    public AiEvaluationResult evaluate(CandidateInfo candidate, ParsedResume parsedResume) {
+        int maxAttempts = maxRetries + 1;
+        AiEvaluationException lastFailure = null;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return delegate.evaluate(candidate, parsedResume);
+            } catch (AiEvaluationException ex) {
+                lastFailure = ex;
+                LOGGER.log(Level.WARNING, "AI evaluation attempt {0}/{1} failed for candidate {2}: {3}",
+                        new Object[]{attempt, maxAttempts, candidate.getCandidateId(), ex.getMessage()});
+                if (attempt < maxAttempts) {
+                    auditLogger.record(
+                            candidate.getCandidateId(),
+                            AuditAction.AI_RETRY,
+                            "RETRYING",
+                            "Attempt " + attempt + " failed: " + ex.getMessage());
+                }
+            }
+        }
+
+        String reason = lastFailure == null ? "Unknown AI failure" : lastFailure.getMessage();
+        LOGGER.log(Level.WARNING, "AI evaluation exhausted retries for candidate {0}; activating fail-safe fallback.",
+                candidate.getCandidateId());
+        auditLogger.record(
+                candidate.getCandidateId(),
+                AuditAction.AI_FALLBACK_TRIGGERED,
+                "MANUAL_REVIEW_FALLBACK",
+                "Fallback score applied after " + maxAttempts + " attempt(s): " + reason);
+        return new AiEvaluationResult(FALLBACK_SCORE, "AI unavailable -- routed for manual review: " + reason, true);
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: the fail-safe retry and fallback wrapper around the AI evaluator.}\label{fig:q203}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=10]
+public class CandidateValidator {
+    public static final int MIN_EXPERIENCE_YEARS = 0;
+    public static final int MAX_EXPERIENCE_YEARS = 40;
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
+    public void validate(CandidateInfo candidate) {
+        if (candidate == null) {
+            throw new InvalidCandidateException("Candidate information must not be null.");
+        }
+        if (candidate.getCandidateId() == null || candidate.getCandidateId().isBlank()) {
+            throw new InvalidCandidateException("Candidate ID must not be null or blank.");
+        }
+        if (candidate.getFullName() == null || candidate.getFullName().isBlank()) {
+            throw new InvalidCandidateException("Candidate full name must not be null or blank.");
+        }
+        if (candidate.getEmail() == null || !EMAIL_PATTERN.matcher(candidate.getEmail().trim()).matches()) {
+            throw new InvalidCandidateException("Invalid candidate email: " + candidate.getEmail());
+        }
+        int years = candidate.getYearsOfExperience();
+        if (years < MIN_EXPERIENCE_YEARS || years > MAX_EXPERIENCE_YEARS) {
+            throw new InvalidCandidateException(String.format(
+                    "Years of experience must be between %d and %d (received %d).",
+                    MIN_EXPERIENCE_YEARS, MAX_EXPERIENCE_YEARS, years));
+        }
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: candidate validator built from guard clauses.}\label{fig:q204}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=11]
+public class ResumeValidator {
+    public static final int MIN_CONTENT_LENGTH = 20;
+    public static final int MAX_CONTENT_LENGTH = 50_000;
+
+    public ResumeFormat validateUpload(ResumeUpload upload) {
+        if (upload == null) {
+            throw new IncompleteResumeException("Resume upload must not be null.");
+        }
+        ResumeFormat format = ResumeFormat.fromFileName(upload.getFileName());
+        String content = upload.getRawContent();
+        if (content == null || content.isBlank()) {
+            throw new IncompleteResumeException("Resume content must not be null or blank.");
+        }
+        int length = content.trim().length();
+        if (length < MIN_CONTENT_LENGTH) {
+            throw new IncompleteResumeException(String.format(
+                    "Resume content is too short (%d chars); minimum required is %d.",
+                    length, MIN_CONTENT_LENGTH));
+        }
+        if (length > MAX_CONTENT_LENGTH) {
+            throw new IncompleteResumeException(String.format(
+                    "Resume content exceeds maximum length (%d chars > %d).",
+                    length, MAX_CONTENT_LENGTH));
+        }
+        return format;
+    }
+
+    public void validateParsedResume(ParsedResume parsed) {
+        if (parsed == null) {
+            throw new IncompleteResumeException("Parsed resume must not be null.");
+        }
+        if (!parsed.hasEducationSection()) {
+            throw new IncompleteResumeException("Resume is missing required 'Education' section.");
+        }
+        if (!parsed.hasExperienceSection()) {
+            throw new IncompleteResumeException("Resume is missing required 'Experience' section.");
+        }
+        if (parsed.getDetectedSkills().isEmpty()) {
+            throw new IncompleteResumeException("Resume must list at least one recognizable skill.");
+        }
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: upload and completeness validation.}\label{fig:q205}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=term]
+PS C:\Users\Cyber Lab\Desktop\2023316\Q2_Resume_Screening_System> java -ea -cp target\classes com.se423l.resume.Main
+=================================================================
+  AI-Based Resume Screening System (SE423L Q2 Demo)
+=================================================================
+
+[1. Strong valid candidate]
+Dec 21, 2026 10:49:44 AM com.se423l.resume.service.ResumeScreeningService screenCandidate
+INFO: Completed screening for C-101: status=SHORTLISTED, totalScore=90
+  OUTCOME: SHORTLISTED | total=90.00 (skills=100.0, exp=50.0, ai=100.0, fallback=false)
+  NOTE   : Heuristic AI evaluation completed
+
+[2. Unsupported file format (fail-fast)]
+  REJECTED (UnsupportedFormatException): Unsupported resume format: 'bilal_resume.exe'. Supported formats: .txt, .pdf, .docx
+
+[3. Incomplete resume missing Education (fail-fast)]
+  REJECTED (IncompleteResumeException): Resume is missing required 'Education' section.
+
+[4. Transient/persistent AI outage (fail-safe fallback)]
+Dec 21, 2026 10:49:44 AM com.se423l.resume.ai.ResilientAiEvaluator evaluate
+WARNING: AI evaluation attempt 1/3 failed for candidate C-104: Simulated AI evaluation service outage.
+Dec 21, 2026 10:49:44 AM com.se423l.resume.ai.ResilientAiEvaluator evaluate
+WARNING: AI evaluation attempt 2/3 failed for candidate C-104: Simulated AI evaluation service outage.
+Dec 21, 2026 10:49:44 AM com.se423l.resume.ai.ResilientAiEvaluator evaluate
+WARNING: AI evaluation attempt 3/3 failed for candidate C-104: Simulated AI evaluation service outage.
+Dec 21, 2026 10:49:44 AM com.se423l.resume.ai.ResilientAiEvaluator evaluate
+WARNING: AI evaluation exhausted retries for candidate C-104; activating fail-safe fallback.
+Dec 21, 2026 10:49:44 AM com.se423l.resume.service.ResumeScreeningService screenCandidate
+INFO: Completed screening for C-104: status=MANUAL_REVIEW_FALLBACK, totalScore=73
+  OUTCOME: MANUAL_REVIEW_FALLBACK | total=73.00 (skills=100.0, exp=40.0, ai=50.0, fallback=true)
+  NOTE   : AI unavailable - routed for manual review: Simulated AI evaluation service outage.
+
+--- Audit Trail (9 events) ---
+  [2026-12-21T05:49:44.659711700Z] candidate=C-101 action=RESUME_PARSED status=OK detail=Format=PDF, matchedSkills=[java, spring, sql, git]
+  [2026-12-21T05:49:44.666824600Z] candidate=C-101 action=SCREENING_COMPLETED status=SHORTLISTED detail=totalScore=90.0, fallback=false
+  [2026-12-21T05:49:44.685933800Z] candidate=C-102 action=VALIDATION_FAILED status=REJECTED detail=Fail-fast rejection: Unsupported resume format: 'bilal_resume.exe'. Supported formats: .txt, .pdf, .docx
+  [2026-12-21T05:49:44.685933800Z] candidate=C-103 action=VALIDATION_FAILED status=REJECTED detail=Incomplete resume rejected: Resume is missing required 'Education' section.
+  [2026-12-21T05:49:44.685933800Z] candidate=C-104 action=RESUME_PARSED status=OK detail=Format=DOCX, matchedSkills=[java, spring, sql, git]
+  [2026-12-21T05:49:44.687956200Z] candidate=C-104 action=AI_RETRY status=RETRYING detail=Attempt 1 failed: Simulated AI evaluation service outage.
+  [2026-12-21T05:49:44.687956200Z] candidate=C-104 action=AI_RETRY status=RETRYING detail=Attempt 2 failed: Simulated AI evaluation service outage.
+  [2026-12-21T05:49:44.688943800Z] candidate=C-104 action=AI_FALLBACK_TRIGGERED status=MANUAL_REVIEW_FALLBACK detail=Fallback score applied after 3 attempt(s): Simulated AI evaluation service outage.
+  [2026-12-21T05:49:44.688943800Z] candidate=C-104 action=SCREENING_COMPLETED status=MANUAL_REVIEW_FALLBACK detail=totalScore=73.0, fallback=true
+=================================================================
+\end{lstlisting}
+\captionof{figure}{Q2 demo: a shortlist, two fail-fast rejections, the fail-safe fallback after three attempts, and the audit trail.}\label{fig:q214}
+\end{evidence}
+
+\subsection{Developer Testing and Code Quality (4 Marks) -- \texorpdfstring{\met}{Met}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.2cm}L@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} \\
+\midrule
+\endhead
+JUnit tests for validation, evaluation, invalid inputs and exception handling & \code{ValidationAndBoundaryTest} (39 cases), \code{ResilientAiEvaluatorTest} (2), \code{ResumeScreeningIntegrationTest} (4), \code{TestDoublesTest} (3). \textbf{Total: 48/48 passing} (Figure~\ref{fig:q213}). \\
+Equivalence partitioning and boundary-value analysis & \code{ValidationAndBoundaryTest} lines 31--105. Experience: $-5,-1,0,1,20,39,40,41,60$. Content length: $0,1,19,20,21,500,50000,50001$. Score thresholds: $49.99, 50.0, 69.99, 70.0$. Email and format partitions. The full matrix is in \path{docs/TEST_STRATEGY.md} lines 3--16. \\
+Test doubles between the parser and the AI evaluator & \textbf{Stub:} \code{FixedScoreAiStub} (\code{TestDoublesTest} lines 47--58). \textbf{Spy:} \code{spy(new DefaultResumeParser())} (line 83). \textbf{Mock:} \code{mock(AiEvaluator.class)} with \code{ArgumentCaptor} (lines 84, 106--108), and \code{never()} verification (lines 132--133). \\
+Integration testing across modules & \code{ResumeScreeningIntegrationTest} lines 37--103 wires the real validator, parser, resilient AI, scoring and audit trail, and covers four end-to-end paths. \\
+SonarQube static analysis & SonarQube for IDE found eight issues before the fixes (Figures~\ref{fig:ss101232} and~\ref{fig:ss101303}). Commit \code{7239014} resolved the two S2139 findings in production code. The intentional legacy findings were suppressed with written justification, and S1598 was fixed by moving the file to a folder that matches its package. The IDE reported zero issues on both files afterwards. \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=76]
+    // --- BVA: Resume content length [20, 50000] ---
+    @ParameterizedTest(name = "Invalid content length boundary: {0} chars")
+    @ValueSource(ints = {0, 1, 19, 50001})
+    void shouldRejectContentLengthOutsideBounds(int length) {
+        String body = "a".repeat(length);
+        assertThrows(IncompleteResumeException.class,
+                () -> resumeValidator.validateUpload(new ResumeUpload("resume.txt", body)));
+    }
+
+    @ParameterizedTest(name = "Valid content length boundary: {0} chars")
+    @ValueSource(ints = {20, 21, 500, 50000})
+    void shouldAcceptContentLengthWithinBounds(int length) {
+        String body = "a".repeat(length);
+        assertDoesNotThrow(() -> resumeValidator.validateUpload(new ResumeUpload("resume.txt", body)));
+    }
+
+    // --- BVA: Classification score thresholds (50.0, 70.0) ---
+    @ParameterizedTest(name = "Score {0} with fallback={1} -> {2}")
+    @CsvSource({
+            "0.0,   false, REJECTED",
+            "49.99, false, REJECTED",
+            "50.0,  false, UNDER_REVIEW",
+            "69.99, false, UNDER_REVIEW",
+            "70.0,  false, SHORTLISTED",
+            "100.0, false, SHORTLISTED",
+            "95.0,  true,  MANUAL_REVIEW_FALLBACK"
+    })
+    void shouldClassifyScoresAtExactBoundaries(double totalScore, boolean fallback, ScreeningStatus expected) {
+        assertEquals(expected, scoringPolicy.classify(totalScore, fallback));
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: boundary-value analysis on content length and score thresholds.}\label{fig:q208}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=46]
+    /** Hand-written STUB returning a deterministic AI score with no external calls. */
+    private static class FixedScoreAiStub implements AiEvaluator {
+        private final double fixedScore;
+
+        FixedScoreAiStub(double fixedScore) {
+            this.fixedScore = fixedScore;
+        }
+
+        @Override
+        public AiEvaluationResult evaluate(CandidateInfo candidate, ParsedResume parsedResume) {
+            return new AiEvaluationResult(fixedScore, "Stubbed AI response", false);
+        }
+    }
+
+    @Test
+    @DisplayName("STUB: Uses hand-written AiEvaluator stub for deterministic score calculation")
+    void testWithHandWrittenStub() {
+        InMemoryAuditTrail auditTrail = new InMemoryAuditTrail();
+        ResumeScreeningService service = new ResumeScreeningService(
+                new CandidateValidator(),
+                new ResumeValidator(),
+                new DefaultResumeParser(),
+                new FixedScoreAiStub(80.0),
+                new WeightedScoringPolicy(),
+                auditTrail);
+
+        CandidateInfo candidate = new CandidateInfo("C-STUB", "Sana Malik", "sana@example.com", 5);
+        ScreeningResult result = service.screenCandidate(candidate, new ResumeUpload("sana.pdf", VALID_RESUME), SKILLS);
+
+        // skills=100*0.50 (50) + exp=50*0.20 (10) + ai=80*0.30 (24) = 84.0
+        assertEquals(84.0, result.getTotalScore(), 0.01);
+        assertEquals(ScreeningStatus.SHORTLISTED, result.getStatus());
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: a hand-written stub for the AI evaluator.}\label{fig:q209}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=80]
+    @Test
+    @DisplayName("SPY: Verifies real DefaultResumeParser runs once and passes parsed skills to AI mock")
+    void testWithParserSpyAndAiMock() {
+        ResumeParser parserSpy = spy(new DefaultResumeParser());
+        AiEvaluator aiMock = mock(AiEvaluator.class);
+        InMemoryAuditTrail auditTrail = new InMemoryAuditTrail();
+
+        when(aiMock.evaluate(any(CandidateInfo.class), any(ParsedResume.class)))
+                .thenReturn(new AiEvaluationResult(90.0, "Mocked AI response", false));
+
+        ResumeScreeningService service = new ResumeScreeningService(
+                new CandidateValidator(),
+                new ResumeValidator(),
+                parserSpy,
+                aiMock,
+                new WeightedScoringPolicy(),
+                auditTrail);
+
+        CandidateInfo candidate = new CandidateInfo("C-SPY", "Usman Ali", "usman@example.com", 4);
+        ResumeUpload upload = new ResumeUpload("usman.docx", VALID_RESUME);
+
+        ScreeningResult result = service.screenCandidate(candidate, upload, SKILLS);
+
+        assertEquals(ScreeningStatus.SHORTLISTED, result.getStatus());
+        verify(parserSpy, times(1)).parse(eq(upload), eq(SKILLS));
+
+        ArgumentCaptor<ParsedResume> parsedCaptor = ArgumentCaptor.forClass(ParsedResume.class);
+        verify(aiMock, times(1)).evaluate(eq(candidate), parsedCaptor.capture());
+        assertEquals(3, parsedCaptor.getValue().getDetectedSkills().size());
+    }
+
+    @Test
+    @DisplayName("MOCK: Verifies parser and AI evaluator are NEVER called when fail-fast validation rejects")
+    void testFailFastPreventsDownstreamCalls() {
+        ResumeParser parserMock = mock(ResumeParser.class);
+        AiEvaluator aiMock = mock(AiEvaluator.class);
+        InMemoryAuditTrail auditTrail = new InMemoryAuditTrail();
+
+        ResumeScreeningService service = new ResumeScreeningService(
+                new CandidateValidator(),
+                new ResumeValidator(),
+                parserMock,
+                aiMock,
+                new WeightedScoringPolicy(),
+                auditTrail);
+
+        CandidateInfo invalidCandidate = new CandidateInfo("C-BAD", "", "not-an-email", -2);
+        ResumeUpload upload = new ResumeUpload("bad.txt", VALID_RESUME);
+
+        assertThrows(InvalidCandidateException.class,
+                () -> service.screenCandidate(invalidCandidate, upload, SKILLS));
+
+        verify(parserMock, never()).parse(any(), any());
+        verify(aiMock, never()).evaluate(any(), any());
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: a parser spy plus an AI mock (\texttt{ArgumentCaptor}), and a mock proving that fail-fast skips the downstream calls.}\label{fig:q210}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=37]
+    @BeforeEach
+    void setUp() {
+        auditTrail = new InMemoryAuditTrail();
+        service = new ResumeScreeningService(
+                new CandidateValidator(),
+                new ResumeValidator(),
+                new DefaultResumeParser(),
+                new ResilientAiEvaluator(new HeuristicAiEvaluator(), auditTrail, 2),
+                new WeightedScoringPolicy(),
+                auditTrail);
+    }
+
+    @Test
+    @DisplayName("Full pipeline shortlists strong candidate and records parse + completion audit events")
+    void endToEndShortlistFlow() {
+        CandidateInfo candidate = new CandidateInfo("INT-1", "Ayesha Khan", "ayesha@example.com", 5);
+        ResumeUpload upload = new ResumeUpload("ayesha.pdf",
+                "Education: BS Software Engineering. Experience: 5 years Java developer "
+                        + "building Spring microservices backed by SQL databases and Git workflows.");
+
+        ScreeningResult result = service.screenCandidate(candidate, upload, REQUIRED_SKILLS);
+
+        assertEquals(ScreeningStatus.SHORTLISTED, result.getStatus());
+        assertFalse(result.isUsedAiFallback());
+        assertEquals(100.0, result.getSkillScore(), 0.01);
+        assertTrue(result.getTotalScore() >= 70.0);
+        assertTrue(auditTrail.getEvents().stream().anyMatch(e -> e.getAction() == AuditAction.RESUME_PARSED));
+        assertTrue(auditTrail.getEvents().stream().anyMatch(e -> e.getAction() == AuditAction.SCREENING_COMPLETED));
+    }
+\end{lstlisting}
+\captionof{figure}{Q2: integration test wiring and the shortlist path.}\label{fig:q211}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=term]
+PS C:\Users\Cyber Lab\Desktop\2023316\Q2_Resume_Screening_System> mvn -B test package
+[INFO] Building AI-Based Resume Screening System (SE423L Q2) 1.0.0
+[INFO]  T E S T S
+[INFO] Running com.se423l.resume.ResilientAiEvaluatorTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.797 s -- in com.se423l.resume.ResilientAiEvaluatorTest
+[INFO] Running com.se423l.resume.ResumeScreeningIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.se423l.resume.ResumeScreeningIntegrationTest
+[INFO] Running com.se423l.resume.TestDoublesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s -- in com.se423l.resume.TestDoublesTest
+[INFO] Running com.se423l.resume.ValidationAndBoundaryTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.198 s -- in com.se423l.resume.ValidationAndBoundaryTest
+[INFO] Results:
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: C:\Users\Cyber Lab\Desktop\2023316\Q2_Resume_Screening_System\target\resume-screening-system-1.0.0.jar
+[INFO] BUILD SUCCESS
+[INFO] Total time:  2.961 s
+\end{lstlisting}
+\captionof{figure}{Q2: \texttt{mvn -B test package}, 48 tests and 0 failures.}\label{fig:q213}
+\end{evidence}
+
+\subsection{Q2 Deliverables Checklist}
+
+\begin{xltabular}{\linewidth}{@{}C{0.7cm}P{6.0cm}C{1.4cm}L@{}}
+\toprule
+\textbf{No.} & \textbf{Deliverable} & \textbf{Status} & \textbf{Location} \\
+\midrule
+\endhead
+1 & Refactored Java source code & \met & \path{Q2_Resume_Screening_System/src/main/java/com/se423l/resume/} \\
+2 & Documentation of code smells and refactoring techniques & \met & \path{docs/REFACTORING_REPORT.md}; Section~5.1 \\
+3 & JUnit test cases and execution results & \met & \path{src/test/}; Figure~\ref{fig:q213} \\
+4 & Examples of test doubles & \met & Figures~\ref{fig:q209} and~\ref{fig:q210} \\
+5 & Integration testing results & \met & Figures~\ref{fig:q211} and~\ref{fig:q213} \\
+6 & Code-quality analysis report & \partly & \path{docs/CODE_QUALITY_REPORT.md}; its rule list still needs to match the actual tool output (G-Q2-4) \\
+\bottomrule
+\end{xltabular}
+
+% =================================================================== 6
+\section{Q3 -- AI-Based Medical Report Analysis System (6 Marks, CLO-1 P3, GA-2)}
+
+\subsection{Abstraction and Modularity (2 Marks) -- \texorpdfstring{\metpart}{Met/Partial}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.2cm}L@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} \\
+\midrule
+\endhead
+Interfaces or abstract classes for different report types & The \code{MedicalReportProcessor} interface (lines 11--17). In \code{AbstractMedicalReportProcessor}, the template method \code{process()} is \code{final} (lines 25--47), with hooks \code{extractFindings} and \code{buildSummary} (lines 49--52). One concrete processor per category: blood test, radiology and pathology. Parsing follows the same pattern: a \code{ReportParser} interface with TXT, CSV and JSON implementations. \\
+Independent modules for uploading, analysis and result management & \path{upload/} (\code{ReportUploadManager} lines 21--93), \path{analysis/} (processors and \code{ReportProcessorRegistry}), \path{result/} (\code{ResultManager} lines 20--60), coordinated by \path{service/MedicalReportAnalysisService}. \\
+Encapsulation, high cohesion, low coupling & \code{MedicalReport} and \code{AnalysisResult} are immutable and make defensive copies (lines 51--52 and 43--44). The registry's \code{EnumMap} (line 14) decouples the service from concrete processors. \\
+New categories without significant modification & Analysis-side extension only needs a new processor class. However, a new category also needs edits to the \code{ReportCategory} enum (lines 8--12) and to \code{detectDeclaredCategory} (\code{ReportUploadManager} lines 67--92); see G-Q3-1. \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=7]
+/**
+ * Strategy interface for category-specific medical report analyzers.
+ * New report categories can be plugged in without modifying the orchestrator.
+ */
+public interface MedicalReportProcessor {
+    ReportCategory getSupportedCategory();
+
+    boolean canProcess(MedicalReport report);
+
+    AnalysisResult process(MedicalReport report);
+}
+\end{lstlisting}
+\captionof{figure}{Q3: the processor strategy interface.}\label{fig:q301}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=17]
+public abstract class AbstractMedicalReportProcessor implements MedicalReportProcessor {
+
+    @Override
+    public boolean canProcess(MedicalReport report) {
+        return report != null && report.getDeclaredCategory() == getSupportedCategory();
+    }
+
+    @Override
+    public final AnalysisResult process(MedicalReport report) {
+        if (report == null) {
+            throw new IllegalArgumentException("Report must not be null.");
+        }
+        long startNanos = System.nanoTime();
+        List<AnalysisFinding> findings = extractFindings(report);
+        simulateModelInferenceLatency();
+        SeverityLevel overall = computeOverallSeverity(findings);
+        String summary = buildSummary(report, findings, overall);
+        long elapsedMillis = (System.nanoTime() - startNanos) / 1_000_000L;
+
+        return new AnalysisResult(
+                report.getReportId(),
+                report.getPatientId(),
+                report.getSourceFileName(),
+                getSupportedCategory(),
+                overall,
+                summary,
+                findings,
+                Thread.currentThread().getName(),
+                Instant.now(),
+                elapsedMillis);
+    }
+
+    protected abstract List<AnalysisFinding> extractFindings(MedicalReport report);
+
+    protected abstract String buildSummary(
+            MedicalReport report, List<AnalysisFinding> findings, SeverityLevel overallSeverity);
+
+    protected SeverityLevel computeOverallSeverity(List<AnalysisFinding> findings) {
+        SeverityLevel highest = SeverityLevel.NORMAL;
+        for (AnalysisFinding finding : findings) {
+            if (finding.getSeverity().ordinal() > highest.ordinal()) {
+                highest = finding.getSeverity();
+            }
+        }
+        return highest;
+    }
+\end{lstlisting}
+\captionof{figure}{Q3: the abstract template-method base class.}\label{fig:q302}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=13]
+public class ReportProcessorRegistry {
+    private final Map<ReportCategory, MedicalReportProcessor> processors = new EnumMap<>(ReportCategory.class);
+
+    public void register(MedicalReportProcessor processor) {
+        if (processor == null) {
+            throw new IllegalArgumentException("Processor must not be null.");
+        }
+        processors.put(processor.getSupportedCategory(), processor);
+    }
+
+    public Optional<MedicalReportProcessor> resolveProcessor(MedicalReport report) {
+        if (report == null) {
+            return Optional.empty();
+        }
+        MedicalReportProcessor directMatch = processors.get(report.getDeclaredCategory());
+        if (directMatch != null && directMatch.canProcess(report)) {
+            return Optional.of(directMatch);
+        }
+        return processors.values().stream()
+                .filter(processor -> processor.canProcess(report))
+                .findFirst();
+    }
+
+    public static ReportProcessorRegistry createDefault() {
+        ReportProcessorRegistry registry = new ReportProcessorRegistry();
+        registry.register(new BloodTestReportProcessor());
+        registry.register(new RadiologyReportProcessor());
+        registry.register(new PathologyReportProcessor());
+        return registry;
+    }
+}
+\end{lstlisting}
+\captionof{figure}{Q3: the registry that lets processors plug in (open-closed principle).}\label{fig:q303}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=21]
+public class ReportUploadManager {
+    private final Map<ReportFormat, ReportParser> parsers = new EnumMap<>(ReportFormat.class);
+
+    public ReportUploadManager() {
+        registerParser(new TextReportParser());
+        registerParser(new CsvReportParser());
+        registerParser(new JsonReportParser());
+    }
+
+    public final void registerParser(ReportParser parser) {
+        if (parser == null) {
+            throw new IllegalArgumentException("Parser must not be null.");
+        }
+        parsers.put(parser.supportedFormat(), parser);
+    }
+
+    public MedicalReport uploadFromFile(Path filePath) throws IOException {
+        if (filePath == null || !Files.isRegularFile(filePath)) {
+            throw new IllegalArgumentException("Medical report file does not exist: " + filePath);
+        }
+        String fileName = filePath.getFileName().toString();
+        String rawContent = Files.readString(filePath, StandardCharsets.UTF_8);
+        return uploadFromContent(fileName, rawContent);
+    }
+
+    public MedicalReport uploadFromContent(String fileName, String rawContent) {
+        ReportFormat format = ReportFormat.fromFileName(fileName);
+        ReportParser parser = parsers.get(format);
+        if (parser == null) {
+            throw new IllegalStateException("No parser registered for format: " + format);
+        }
+        Map<String, String> fields = parser.parseFields(rawContent);
+        String reportId = fields.getOrDefault("report_id", "RPT-" + UUID.randomUUID().toString().substring(0, 8));
+        String patientId = fields.getOrDefault("patient_id", "UNKNOWN-PATIENT");
+        ReportCategory category = detectDeclaredCategory(fields, rawContent);
+        return new MedicalReport(
+                reportId,
+                patientId,
+                fileName,
+                format,
+                category,
+                rawContent,
+                fields,
+                Instant.now());
+    }
+\end{lstlisting}
+\captionof{figure}{Q3: the upload module, with one parser per format.}\label{fig:q305}
+\end{evidence}
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=20]
+public class ResultManager {
+    private final Map<String, AnalysisResult> resultsByReportId = new ConcurrentHashMap<>();
+    private final List<String> processingErrors = Collections.synchronizedList(new ArrayList<>());
+
+    public void storeResult(AnalysisResult result) {
+        if (result == null) {
+            throw new IllegalArgumentException("AnalysisResult must not be null.");
+        }
+        resultsByReportId.put(result.getReportId(), result);
+    }
+
+    public void recordError(String fileName, String message) {
+        processingErrors.add(fileName + " -> " + message);
+    }
+
+    public List<AnalysisResult> getAllResults() {
+        List<AnalysisResult> snapshot = new ArrayList<>(resultsByReportId.values());
+        snapshot.sort(Comparator.comparing(AnalysisResult::getProcessedAt)
+                .thenComparing(AnalysisResult::getReportId));
+        return Collections.unmodifiableList(snapshot);
+    }
+
+    public Map<ReportCategory, List<AnalysisResult>> groupByCategory() {
+        Map<ReportCategory, List<AnalysisResult>> grouped = new EnumMap<>(ReportCategory.class);
+        for (AnalysisResult result : getAllResults()) {
+            grouped.computeIfAbsent(result.getCategory(), key -> new ArrayList<>()).add(result);
+        }
+        return Collections.unmodifiableMap(grouped);
+    }
+
+    public Map<SeverityLevel, Long> countBySeverity() {
+        return getAllResults().stream()
+                .collect(Collectors.groupingBy(AnalysisResult::getOverallSeverity, Collectors.counting()));
+    }
+
+    public List<String> getProcessingErrors() {
+        synchronized (processingErrors) {
+            return Collections.unmodifiableList(new ArrayList<>(processingErrors));
+        }
+    }
+}
+\end{lstlisting}
+\captionof{figure}{Q3: thread-safe result management.}\label{fig:q308}
+\end{evidence}
+
+Figure~\ref{fig:classdiagram} shows the class structure from \path{docs/class-diagram.puml} and \path{docs/class-diagram.md}, redrawn with orthogonal connectors.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    cls/.style={draw=accent, fill=boxfill, align=center, inner sep=4pt, font=\footnotesize},
+    mem/.style={font=\ttfamily\scriptsize},
+    assoc/.style={-{Stealth[length=2.2mm]}, thick},
+    agg/.style={{Diamond[open,length=3mm,width=2mm]}-, thick},
+    comp/.style={{Diamond[length=3mm,width=2mm]}-, thick},
+    inherit/.style={-{Triangle[open,length=3mm,width=2.4mm]}, thick},
+    realize/.style={-{Triangle[open,length=3mm,width=2.4mm]}, thick, dashed},
+    dep/.style={-{Stealth[length=2.2mm]}, thick, dashed}
+  ]
+  % ---- service layer
+  \node[cls] (svc) at (0,0) {\textbf{MedicalReportAnalysisService}\\[2pt]
+    {\ttfamily\scriptsize -workerThreadCount : int}\\
+    {\ttfamily\scriptsize +analyzeFilesConcurrently(List<Path>)}};
+  % ---- module managers
+  \node[cls] (um) at (-8,-3) {\textbf{ReportUploadManager}\\[2pt]
+    {\ttfamily\scriptsize -parsers : Map<ReportFormat,ReportParser>}\\
+    {\ttfamily\scriptsize +uploadFromFile(Path) : MedicalReport}};
+  \node[cls] (reg) at (0,-3) {\textbf{ReportProcessorRegistry}\\[2pt]
+    {\ttfamily\scriptsize +register(MedicalReportProcessor)}\\
+    {\ttfamily\scriptsize +resolveProcessor(MedicalReport)}};
+  \node[cls] (rm) at (8.6,-3) {\textbf{ResultManager}\\[2pt]
+    {\ttfamily\scriptsize +storeResult(AnalysisResult)}\\
+    {\ttfamily\scriptsize +groupByCategory()}};
+  % ---- abstractions
+  \node[cls] (rp) at (-8,-6) {\textit{\guillemotleft interface\guillemotright}\\\textbf{ReportParser}\\[2pt]
+    {\ttfamily\scriptsize +parseFields(String) : Map}};
+  \node[cls] (mrp) at (0,-6) {\textit{\guillemotleft interface\guillemotright}\\\textbf{MedicalReportProcessor}\\[2pt]
+    {\ttfamily\scriptsize +process(MedicalReport) : AnalysisResult}};
+  \node[cls] (ar) at (8.6,-6) {\textbf{AnalysisResult}\\[2pt]
+    {\ttfamily\scriptsize -category : ReportCategory}\\
+    {\ttfamily\scriptsize -overallSeverity : SeverityLevel}};
+  % ---- implementations
+  \node[cls] (txt) at (-10.8,-9) {\textbf{TextReportParser}};
+  \node[cls] (csv) at (-8,-9) {\textbf{CsvReportParser}};
+  \node[cls] (json) at (-5.2,-9) {\textbf{JsonReportParser}};
+  \node[cls] (abs) at (0,-9) {\textit{\guillemotleft abstract\guillemotright}\\\textbf{AbstractMedicalReportProcessor}\\[2pt]
+    {\ttfamily\scriptsize +process(MedicalReport) \{final\}}\\
+    {\ttfamily\scriptsize \#extractFindings(MedicalReport)}};
+  \node[cls] (af) at (8.6,-9) {\textbf{AnalysisFinding}\\[2pt]
+    {\ttfamily\scriptsize -severity : SeverityLevel}};
+  % ---- leaves
+  \node[cls] (mr) at (-8.6,-12.4) {\textbf{MedicalReport}};
+  \node[cls] (blood) at (-4.6,-12.4) {\textbf{BloodTestReportProcessor}};
+  \node[cls] (rad) at (0,-12.4) {\textbf{RadiologyReportProcessor}};
+  \node[cls] (pathp) at (4.6,-12.4) {\textbf{PathologyReportProcessor}};
+  \node[cls] (sev) at (8.6,-12.4) {\textit{\guillemotleft enumeration\guillemotright}\\\textbf{SeverityLevel}};
+
+  % ---- service dependencies (orthogonal)
+  \draw[assoc] (svc.west) -| (um.north);
+  \draw[assoc] (svc.south) -- (reg.north);
+  \draw[assoc] (svc.east) -| (rm.north);
+  % ---- aggregation / composition
+  \draw[agg] (um.south) -- (rp.north);
+  \draw[agg] (reg.south) -- (mrp.north);
+  \draw[agg] (rm.south) -- (ar.north);
+  \draw[comp] (ar.south) -- (af.north);
+  \draw[assoc] (af.south) -- (sev.north);
+  % ---- parser realisations via a shared orthogonal bus
+  \coordinate (pbus) at (-8,-7.6);
+  \draw[thick, dashed] (txt.north) |- (pbus);
+  \draw[thick, dashed] (json.north) |- (pbus);
+  \draw[realize] (csv.north) -- (rp.south);
+  % ---- processor hierarchy
+  \draw[realize] (abs.north) -- (mrp.south);
+  \coordinate (abus) at (0,-11.1);
+  \draw[thick] (blood.north) |- (abus);
+  \draw[thick] (pathp.north) |- (abus);
+  \draw[inherit] (rad.north) -- (abs.south);
+  % ---- upload manager creates MedicalReport (orthogonal route on the left)
+  \draw[dep] (um.west) -- ++(-2.0,0) |- (mr.west) node[pos=0.25, left, font=\scriptsize] {creates};
+\end{tikzpicture}}
+\caption{Q3 class diagram: abstraction layers and modular structure (upload, analysis and result modules).}
+\label{fig:classdiagram}
+\end{figure}
+
+\subsection{Concurrent Processing (2 Marks) -- \texorpdfstring{\met}{Met}}
+
+\begin{xltabular}{\linewidth}{@{}P{4.2cm}L@{}}
+\toprule
+\textbf{Requirement} & \textbf{Evidence} \\
+\midrule
+\endhead
+Multithreading to process multiple reports simultaneously & \code{MedicalReportAnalysisService.analyzeFilesConcurrently()} lines 47--61 submits one \code{Callable} per file (lines 53--54). \\
+\code{ExecutorService} or thread pool & \code{Executors.newFixedThreadPool(workerThreadCount, ...)} with named \code{med-worker-} threads (line 48); futures are collected at lines 78--90; the pool shuts down cleanly at lines 92--102. \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\begin{lstlisting}[style=java, firstnumber=47]
+    public List<AnalysisResult> analyzeFilesConcurrently(List<Path> reportFiles) {
+        ExecutorService executor = Executors.newFixedThreadPool(workerThreadCount, namedThreadFactory("med-worker-"));
+        List<Future<Optional<AnalysisResult>>> futures = new ArrayList<>();
+
+        try {
+            for (Path file : reportFiles) {
+                Callable<Optional<AnalysisResult>> task = () -> processSingleFile(file);
+                futures.add(executor.submit(task));
+            }
+            collectFutures(futures);
+        } finally {
+            shutdownGracefully(executor);
+        }
+        return resultManager.getAllResults();
+    }
+
+    private Optional<AnalysisResult> processSingleFile(Path file) {
+        try {
+            MedicalReport report = uploadManager.uploadFromFile(file);
+            MedicalReportProcessor processor = processorRegistry.resolveProcessor(report)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No processor registered for category: " + report.getDeclaredCategory()));
+            AnalysisResult result = processor.process(report);
+            resultManager.storeResult(result);
+            return Optional.of(result);
+        } catch (IOException | RuntimeException ex) {
+            resultManager.recordError(file.getFileName().toString(), ex.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private void collectFutures(List<Future<Optional<AnalysisResult>>> futures) {
+        for (Future<Optional<AnalysisResult>> future : futures) {
+            try {
+                future.get();
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                resultManager.recordError("batch-runner", "Interrupted while waiting for worker result.");
+                break;
+            } catch (ExecutionException ex) {
+                resultManager.recordError("batch-runner", "Worker execution failed: " + ex.getCause().getMessage());
+            }
+        }
+    }
+
+    private void shutdownGracefully(ExecutorService executor) {
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(15, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException ex) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
+\end{lstlisting}
+\captionof{figure}{Q3: the fixed thread pool, futures and clean shutdown.}\label{fig:q304}
+\end{evidence}
+
+\subsection{Integration and Demonstration (2 Marks) -- \texorpdfstring{\met}{Met}}
+
+Figure~\ref{fig:q309} shows \code{build-and-run.ps1} on Windows. Nine sample reports (three categories in TXT, CSV and JSON) are processed by four worker threads. Four reports start at the same timestamp, and the batch completes in 543~ms. The sample inputs are \path{sample-reports/01} to \path{09}; the full output is in \path{docs/DEMO_OUTPUT.md}.
+
+\begin{evidence}
+\begin{lstlisting}[style=term]
+PS C:\Users\Cyber Lab\Desktop\2023316\Q3_Medical_Report_Analysis_System> powershell -ExecutionPolicy Bypass -File .\build-and-run.ps1
+Compiling 20 Java source files...
+Running AI-Based Medical Report Analysis System...
+=================================================================
+  AI-Based Medical Report Analysis System (SE423L Q3 Demo)
+=================================================================
+Started at   : 2026-12-21T05:53:20.190145Z
+Reports dir  : C:\Users\Cyber Lab\Desktop\2023316\Q3_Medical_Report_Analysis_System\sample-reports
+Files queued : 9
+Thread pool  : 4 worker threads
+--- Concurrent Processing Timeline ---
+[2026-12-21T05:53:20.566413Z] thread=med-worker-1 report=BLD-101    patient=P-201   category=BLOOD_TEST       severity=NORMAL   (164 ms)
+[2026-12-21T05:53:20.566413Z] thread=med-worker-2 report=BLD-102    patient=P-202   category=BLOOD_TEST       severity=CRITICAL (164 ms)
+[2026-12-21T05:53:20.566413Z] thread=med-worker-3 report=BLD-103    patient=P-203   category=BLOOD_TEST       severity=WARNING  (164 ms)
+[2026-12-21T05:53:20.566413Z] thread=med-worker-4 report=RAD-201    patient=P-204   category=RADIOLOGY        severity=NORMAL   (164 ms)
+[2026-12-21T05:53:20.721118600Z] thread=med-worker-3 report=PTH-301    patient=P-207   category=PATHOLOGY        severity=NORMAL   (153 ms)
+[2026-12-21T05:53:20.721118600Z] thread=med-worker-2 report=PTH-302    patient=P-208   category=PATHOLOGY        severity=CRITICAL (153 ms)
+[2026-12-21T05:53:20.721118600Z] thread=med-worker-4 report=RAD-202    patient=P-205   category=RADIOLOGY        severity=CRITICAL (153 ms)
+[2026-12-21T05:53:20.721118600Z] thread=med-worker-1 report=RAD-203    patient=P-206   category=RADIOLOGY        severity=WARNING  (153 ms)
+[2026-12-21T05:53:20.876126400Z] thread=med-worker-2 report=PTH-303    patient=P-209   category=PATHOLOGY        severity=WARNING  (153 ms)
+--- Categorized Result Summary ---
+  Blood Test (3): [BLD-101, BLD-102, BLD-103]
+  Radiology Report (3): [RAD-201, RAD-202, RAD-203]
+  Pathology Report (3): [PTH-301, PTH-302, PTH-303]
+-----------------------------------------------------------------
+Completed 9 report(s) in 680 ms (parallel speedup vs ~1350 ms sequential).
+Severity breakdown: {WARNING=3, CRITICAL=3, NORMAL=3}
+=================================================================
+\end{lstlisting}
+\captionof{figure}{Q3 demo: concurrent processing of nine reports across three categories on four worker threads.}\label{fig:q309}
+\end{evidence}
+
+\subsection{Q3 Deliverables Checklist}
+
+\begin{xltabular}{\linewidth}{@{}P{6.4cm}C{1.4cm}L@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Status} & \textbf{Location} \\
+\midrule
+\endhead
+Java source code & \met & \path{Q3_Medical_Report_Analysis_System/src/main/java/com/se423l/medical/} \\
+Class diagram illustrating abstraction and modular structure & \met & \path{docs/class-diagram.puml}, \path{docs/class-diagram.md}; Figure~\ref{fig:classdiagram} \\
+Screenshots of the working application and concurrent processing & \met & Figure~\ref{fig:q309} \\
+\bottomrule
+\end{xltabular}
+
+% =================================================================== 7
+\section{Gaps, Discrepancies and Defects}\label{sec:gaps}
+
+All three defects marked \emph{Confirmed} were reproduced on the built classes with a standalone driver that is not part of the repository (Figure~\ref{fig:x01}).
+
+\begin{evidence}
+\begin{lstlisting}[style=term]
+PS C:\Users\Cyber Lab\Desktop\2023316\Q3_Medical_Report_Analysis_System> java -cp "out;probe" Probe   # audit reproduction (not committed)
+BUG  declared 'PATHOLOGY SECTION' -> RADIOLOGY
+BUG  'No fracture; hemorrhage present' -> NORMAL
+
+PS C:\Users\Cyber Lab\Desktop\2023316\Q2_Resume_Screening_System> java -cp "target\classes;probe" Probe2   # audit reproduction (not committed)
+BUG  requiredSkills=null -> java.lang.NullPointerException
+\end{lstlisting}
+\captionof{figure}{Reproduction of defects G-Q3-2, G-Q3-3 and G-Q2-2.}\label{fig:x01}
+\end{evidence}
+
+\begin{xltabular}{\linewidth}{@{}P{1.45cm}P{1.45cm}P{3.3cm}LP{3.4cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Severity} & \textbf{Location} & \textbf{Finding} & \textbf{Recommended fix} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Severity} & \textbf{Location} & \textbf{Finding} & \textbf{Recommended fix} \\
+\midrule
+\endhead
+\midrule\multicolumn{5}{r}{\footnotesize\itshape continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+G-Q3-3 & \textcolor{badred}{\textbf{High}} & \code{AbstractMedicalReportProcessor} \code{.containsPositiveTerm}, lines 87--99 & \textbf{Confirmed.} Negation is detected with a 24-character look-back for ``no''. An earlier negated phrase therefore cancels a later positive finding: ``No fracture; hemorrhage present'' is classified NORMAL instead of CRITICAL. & Limit negation to the same clause (split on \code{;}, \code{.} and \code{,}), match whole words, and add unit tests. \\
+G-Q3-2 & \textcolor{partamber}{\textbf{Medium}} & \code{ReportUploadManager} \code{.detectDeclaredCategory}, line 74 & \textbf{Confirmed.} \code{declared.contains("CT")} matches any word containing ``CT'', so a report declared as ``PATHOLOGY SECTION'' is classified RADIOLOGY. & Match whole tokens or exact enum names, and check explicit types first. \\
+G-Q2-2 & \textcolor{partamber}{\textbf{Medium}} & \code{DefaultResumeParser.parse}, line 23; \code{ResumeScreeningService}, line 71 & \textbf{Confirmed.} A \code{null} required-skills list throws a raw \code{NullPointerException}, bypassing the domain exceptions and writing no audit entry. & Validate \code{requiredSkills} in the fail-fast block (lines 61--68). \\
+G-Q3-1 & \textcolor{partamber}{\textbf{Medium}} & \code{ReportCategory} lines 8--12; \code{ReportUploadManager} lines 67--92 & A new category requires editing an enum and a hard-coded keyword detector, which partly defeats the open-closed requirement. & Let each processor declare its own detection keywords, so detection goes through the registry. \\
+G-Q1-1 & \textcolor{partamber}{\textbf{Medium}} & \path{docs/TDD_NOTES.md} vs.\ git history & Three Red-Green-Refactor cycles are described, but Q1 was committed in a single feature commit (\code{8704f11}), so the history shows no failing-test commit. & Record TDD as separate test, implementation and refactor commits, or keep screenshots of the failing tests. \\
+G-Q2-1 & \textcolor{partamber}{\textbf{Medium}} & \path{docs/REFACTORING_REPORT.md}, line 4 & The legacy baseline was reconstructed because no legacy source was present in the workspace, while the exam states the existing code is provided. & Confirm with the instructor and map the smells onto the original source if one exists. \\
+G-Q1-2 & Low & Git history & The branches were merged locally and pushed; there are no GitHub pull requests and there is a single contributor. & Merge future feature branches through GitHub pull requests. \\
+G-Q2-3 & Low & \code{DefaultResumeParser}, line 34 & \code{contains("bs ")} treats words such as ``jobs'' or ``labs'' as an Education section. & Use word-boundary patterns. \\
+G-Q2-4 & Low & \path{docs/CODE_QUALITY_REPORT.md} lines 10--16, 32; Q1 \path{docs/CODE_QUALITY.md} line 19 & The documented rule IDs are a manual mapping and differ from the real findings (S1598, S106, S4507, S3358, S112, S2139). Both documents also still say no SonarQube is available. & Replace the tables with the actual findings and reference Figures~\ref{fig:ss101232} and~\ref{fig:ss101303}. \\
+G-Q2-5 & Low & \code{ResilientAiEvaluator}, line 65 & The em dash in the fallback summary is printed as a replacement character on the default Windows console code page. & Use an ASCII hyphen or set \code{-Dstdout.encoding=UTF-8}. \\
+G-Q2-6 & Low & \code{CandidateValidator}, line 27 & The invalid email address is included in the exception message, so it is stored in the audit trail. & Mask or leave out the value. \\
+G-Q2-7 & Low & Validators; \code{ResilientAiEvaluator} lines 29 and 43 & Untested branches: blank ID or name, null upload, missing Experience, no skills, negative retry count. Runtime errors other than \code{AiEvaluationException} bypass the fallback. & Add parameterised tests, and decide how unexpected runtime errors are wrapped. \\
+G-Q1-3 & Low & \path{GIT_WORKFLOW.md} lines 3, 35--44 & The guide recommends a separate Q1 repository and a nested workflow, which GitHub never executes; the root workflow is the real pipeline. & Update the guide and remove the nested workflow. \\
+G-Q1-4 & Low & \code{RegistrationPipeline.submitAsync}, lines 65--71 & If \code{close()} runs between the closed check and the submission, the caller gets a synchronous \code{RejectedExecutionException} instead of a failed future. & Catch the rejection and fail the future. \\
+G-Q3-4 & Low & \code{ResultManager.storeResult}, line 28 & Results with the same report ID silently overwrite each other; a missing ID becomes a random UUID (\code{ReportUploadManager} line 53). & Use \code{putIfAbsent} and record duplicates as errors. \\
+G-Q3-5 & Low & \code{MedicalReportAnalysisService}, lines 41--43 & The constructor does not null-check its collaborators. & Use \code{Objects.requireNonNull}. \\
+G-Q3-6 & Low & \code{Main}, lines 53--54 & The sequential time is a fixed estimate (reports $\times$ 150~ms), not a measured run. & Label it as an estimate or time a single-thread run. \\
+G-Q3-7 & Info & Q3 project & There are no automated tests or Maven build; CI only compiles and runs the demo. & Add a \path{pom.xml} and unit tests for the processors. \\
+\end{xltabular}
+
+\subsection{Defect Excerpts}
+
+\begin{lstlisting}[style=java, firstnumber=87, caption={G-Q3-3: negation look-back in \texttt{AbstractMedicalReportProcessor.java}}, label=lst:neg]
+    protected boolean containsPositiveTerm(String lowerText, String term) {
+        int index = lowerText.indexOf(term);
+        while (index >= 0) {
+            String prefix = lowerText.substring(Math.max(0, index - 24), index);
+            boolean negated = prefix.contains("no ") || prefix.contains("no evidence of ")
+                    || prefix.contains("without ") || prefix.contains("negative for ");
+            if (!negated) {
+                return true;
+            }
+            index = lowerText.indexOf(term, index + term.length());
+        }
+        return false;
+    }
+\end{lstlisting}
+
+\begin{lstlisting}[style=java, firstnumber=71, caption={G-Q3-2: substring-based category detection in \texttt{ReportUploadManager.java}}, label=lst:ct]
+        if (declared.contains("BLOOD")) {
+            return ReportCategory.BLOOD_TEST;
+        }
+        if (declared.contains("RADIO") || declared.contains("XRAY") || declared.contains("MRI") || declared.contains("CT")) {
+            return ReportCategory.RADIOLOGY;
+        }
+        if (declared.contains("PATH") || declared.contains("BIOPSY") || declared.contains("HISTO")) {
+            return ReportCategory.PATHOLOGY;
+        }
+\end{lstlisting}
+
+\begin{lstlisting}[style=java, firstnumber=22, caption={G-Q2-2: unguarded iteration over \texttt{requiredSkills} in \texttt{DefaultResumeParser.java}}, label=lst:npe]
+        Set<String> detectedSkills = new LinkedHashSet<>();
+        for (String skill : requiredSkills) {
+            if (skill != null && !skill.isBlank()) {
+                String cleanSkill = skill.trim().toLowerCase(Locale.ROOT);
+                if (normalized.contains(cleanSkill)) {
+                    detectedSkills.add(cleanSkill);
+                }
+            }
+        }
+\end{lstlisting}
+
+
+\subsection{Security and Data Handling}
+
+There is no network I/O, no stored secrets, no persistence layer and no deserialisation of untrusted objects, so the attack surface is minimal.
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item Q3 reads whole files with \code{Files.readString} (\code{ReportUploadManager} line 42) and no size limit. This is acceptable for a command-line demonstration.
+  \item Q2 caps resume content at 50{,}000 characters (\code{ResumeValidator} line 13).
+  \item All shared state is thread-safe:
+    \begin{itemize}[itemsep=0pt]
+      \item Q1: \code{ConcurrentHashMap} with per-session locks, and \code{CopyOnWriteArrayList}.
+      \item Q2: a synchronised list.
+      \item Q3: \code{ConcurrentHashMap} and a synchronised list.
+    \end{itemize}
+  \item All sample candidate and patient data is synthetic.
+\end{itemize}
+
+% =================================================================== 8
+\section{Test Coverage and Reproduction}\label{sec:coverage}
+
+\begin{xltabular}{\linewidth}{@{}P{1.4cm}P{4.6cm}C{1.1cm}P{2.6cm}L@{}}
+\toprule
+\textbf{Project} & \textbf{Test classes} & \textbf{Tests} & \textbf{Result} & \textbf{Not covered} \\
+\midrule
+\endhead
+Q1 & \code{SessionManagerTest}, \code{RegistrationPipelineTest} & 8 & 8 passed, 0 failed & Producer interrupt path (lines 87--90); \code{findBySessionId}; \code{countByStatus} \\
+Q2 & \code{ValidationAndBoundaryTest}, \code{TestDoublesTest}, \code{ResilientAiEvaluatorTest}, \code{ResumeScreeningIntegrationTest} & 48 & 48 passed, 0 failed & See G-Q2-7 \\
+Q3 & -- & 0 & Demo run successful & No automated tests (G-Q3-7) \\
+\bottomrule
+\end{xltabular}
+
+\begin{lstlisting}[style=shell, caption={Reproduction commands (Windows PowerShell)}, label=lst:repro]
+cd Q1_Event_Registration_System
+mvn -B test package
+java -jar target\event-registration-system-1.0.0.jar
+
+cd ..\Q2_Resume_Screening_System
+mvn -B test package
+java -ea -cp target\classes com.se423l.resume.Main
+
+cd ..\Q3_Medical_Report_Analysis_System
+powershell -ExecutionPolicy Bypass -File .\build-and-run.ps1
+\end{lstlisting}
+
+% =================================================================== 9
+\section{Evidence Index}
+
+\subsection{Project Screenshots}
+
+\begin{xltabular}{\linewidth}{@{}P{5.0cm}LP{1.8cm}@{}}
+\toprule
+\textbf{File (in \texttt{SS of Projects/})} & \textbf{Content} & \textbf{Figure} \\
+\midrule
+\endhead
+\texttt{Screenshot 2026-12-21 095059.png} & GitHub Actions run list, workflow \emph{SE423L Final Lab CI}, commit \code{5cce720} & \ref{fig:ss095059} \\
+\texttt{Screenshot 2026-12-21 095249.png} & Run \#1 summary: 3/3 jobs succeeded in 46~s; the Node.js~20 deprecation warnings shown here were cleared in \code{7239014} & \ref{fig:ss095249} \\
+\texttt{Screenshot 2026-12-21 095738.png} & Insights network graph: three feature branches merged into \code{main} & \ref{fig:ss095738} \\
+\texttt{Screenshot 2026-12-21 100630.png} & IDE view of \code{ResumeScreeningService.java} before SonarQube for IDE was active & \ref{fig:ss100630} \\
+\texttt{Screenshot 2026-12-21 101232.png} & SonarQube for IDE: eight problems before the fixes & \ref{fig:ss101232} \\
+\texttt{Screenshot 2026-12-21 101303.png} & The same eight problems, with the S2139 code visible & \ref{fig:ss101303} \\
+\texttt{Screenshot 2026-12-21 101340.png} & SonarQube for IDE with \code{SessionManager.java} open; no Q1 findings & \ref{fig:ss101340} \\
+\bottomrule
+\end{xltabular}
+
+\begin{evidence}
+\evidencebox{Screenshot 2026-12-21 100630.png}{IDE editor showing \texttt{ResumeScreeningService.java} lines 41--74 (constructor with \texttt{Objects.requireNonNull} guards and the fail-fast validation \texttt{try}/\texttt{catch}). The \textbf{Problems} panel reads: \emph{No problems have been detected in the workspace.} (taken before SonarQube for IDE analysis became active).}
+\captionof{figure}{IDE view of \texttt{ResumeScreeningService.java} before SonarQube for IDE analysis was active.}\label{fig:ss100630}
+\end{evidence}
+
+\subsection{Evidence Still to Capture}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item A GitHub Actions run for commit \code{7239014}, confirming the version~5 actions run with no deprecation warnings.
+  \item A SonarQube for IDE screenshot showing zero problems on \code{ResumeScreeningService.java} and on the relocated legacy baseline.
+  \item A failing-test (red) screenshot or commit for the Q1 TDD cycle (G-Q1-1).
+  \item GitHub pull requests for the feature branches, if collaborative development is assessed through them (G-Q1-2).
+\end{enumerate}
+
+\end{document}
