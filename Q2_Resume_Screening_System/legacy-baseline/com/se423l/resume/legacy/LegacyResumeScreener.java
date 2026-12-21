@@ -15,7 +15,16 @@ import java.util.Map;
  *   3. Feature Envy / Tight Coupling (direct instantiation of concrete AI client, raw maps)
  *   4. Poor Encapsulation (public mutable fields, exposed internal list, magic numbers)
  *   5. Swallowed Exceptions & Weak Error Handling (catch-all returning magic -1/0)
+ *
+ * The SonarQube findings below are the smells this baseline exists to demonstrate
+ * (see docs/REFACTORING_REPORT.md and docs/CODE_QUALITY_REPORT.md), so they are
+ * intentionally suppressed here rather than "fixed":
+ *   java:S106  - System.out instead of a logger
+ *   java:S4507 - printStackTrace() debug output
+ *   java:S3358 - nested ternary for status classification
+ *   java:S112  - generic RuntimeException from the AI client
  */
+@SuppressWarnings({"java:S106", "java:S4507", "java:S3358", "java:S112"})
 public class LegacyResumeScreener {
     public List<Map<String, Object>> history = new ArrayList<>();
     public String lastError = "";

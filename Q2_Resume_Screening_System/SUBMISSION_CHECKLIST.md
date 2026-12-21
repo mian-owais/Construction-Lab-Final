@@ -1,7 +1,7 @@
 # Q2 Submission Checklist — AI-Based Resume Screening System
 
 ## Automated Artifacts (Ready)
-- [x] Legacy baseline reference (`legacy-baseline/LegacyResumeScreener.java`)
+- [x] Legacy baseline reference (`legacy-baseline/com/se423l/resume/legacy/LegacyResumeScreener.java`)
 - [x] Refactored Java Maven project (`pom.xml`, `src/main/java/com/se423l/resume/`)
 - [x] JUnit 5 tests covering validation, EP, BVA, and exception paths (`ValidationAndBoundaryTest.java`)
 - [x] Test doubles — Stub, Spy, and Mock (`TestDoublesTest.java`)

@@ -12,7 +12,7 @@ java -ea -cp target/classes com.se423l.resume.Main
 ```
 
 ## Deliverables
-- Legacy reference baseline: [`legacy-baseline/LegacyResumeScreener.java`](legacy-baseline/LegacyResumeScreener.java)
+- Legacy reference baseline: [`legacy-baseline/com/se423l/resume/legacy/LegacyResumeScreener.java`](legacy-baseline/com/se423l/resume/legacy/LegacyResumeScreener.java)
 - Refactored Maven source: `src/main/java/com/se423l/resume/`
 - Test suite (EP/BVA, test doubles, retry/fallback, integration): `src/test/java/com/se423l/resume/`
 - [Refactoring Report](docs/REFACTORING_REPORT.md)

@@ -63,9 +63,7 @@ public class ResumeScreeningService {
             candidateValidator.validate(candidate);
             resumeValidator.validateUpload(upload);
         } catch (ResumeScreeningException ex) {
-            auditLogger.record(candidateId, AuditAction.VALIDATION_FAILED, "REJECTED", ex.getMessage());
-            LOGGER.log(Level.WARNING, "Fail-fast rejection for candidate {0}: {1}",
-                    new Object[]{candidateId, ex.getMessage()});
+            recordValidationRejection(candidateId, "Fail-fast rejection", ex.getMessage());
             throw ex;
         }
 
@@ -76,9 +74,7 @@ public class ResumeScreeningService {
         try {
             resumeValidator.validateParsedResume(parsed);
         } catch (ResumeScreeningException ex) {
-            auditLogger.record(candidate.getCandidateId(), AuditAction.VALIDATION_FAILED, "REJECTED", ex.getMessage());
-            LOGGER.log(Level.WARNING, "Incomplete resume rejected for candidate {0}: {1}",
-                    new Object[]{candidate.getCandidateId(), ex.getMessage()});
+            recordValidationRejection(candidate.getCandidateId(), "Incomplete resume rejected", ex.getMessage());
             throw ex;
         }
 
@@ -116,5 +112,13 @@ public class ResumeScreeningService {
         LOGGER.log(Level.INFO, "Completed screening for {0}: status={1}, totalScore={2}",
                 new Object[]{candidate.getCandidateId(), status, totalScore});
         return result;
+    }
+
+    /**
+     * Records a structured audit entry for a fail-fast rejection. The exception itself is
+     * rethrown to the caller, which owns logging/handling it (avoids log-and-rethrow, java:S2139).
+     */
+    private void recordValidationRejection(String candidateId, String stage, String reason) {
+        auditLogger.record(candidateId, AuditAction.VALIDATION_FAILED, "REJECTED", stage + ": " + reason);
     }
 }

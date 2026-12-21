@@ -1,7 +1,7 @@
 # Code Quality & Static Analysis Report (Q2)
 
 ## Scope
-Static code-quality inspection following **SonarQube / SpotBugs** rules comparing the intentionally smelly `legacy-baseline/LegacyResumeScreener.java` against the refactored production code under `src/main/java/com/se423l/resume/`.
+Static code-quality inspection following **SonarQube / SpotBugs** rules comparing the intentionally smelly `legacy-baseline/com/se423l/resume/legacy/LegacyResumeScreener.java` against the refactored production code under `src/main/java/com/se423l/resume/`.
 
 ## Findings on Legacy Baseline vs. Refactored Fixes
 

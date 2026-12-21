@@ -15,10 +15,10 @@ jobs:
         working-directory: Q1_Event_Registration_System
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -33,7 +33,7 @@ jobs:
 
       - name: Upload Q1 Surefire reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: q1-surefire-reports
           path: Q1_Event_Registration_System/target/surefire-reports/
@@ -46,10 +46,10 @@ jobs:
         working-directory: Q2_Resume_Screening_System
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -64,7 +64,7 @@ jobs:
 
       - name: Upload Q2 Surefire reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: q2-surefire-reports
           path: Q2_Resume_Screening_System/target/surefire-reports/
@@ -77,10 +77,10 @@ jobs:
         working-directory: Q3_Medical_Report_Analysis_System
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"

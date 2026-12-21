@@ -1,7 +1,7 @@
 # Refactoring Report — AI-Based Resume Screening System (Q2)
 
 ## Baseline Assumption
-No legacy Java source file was provided in the workspace at the start of the exam task. A faithful baseline reference was created at [`legacy-baseline/LegacyResumeScreener.java`](../legacy-baseline/LegacyResumeScreener.java) (excluded from Maven `src/main/java` so the refactored project builds cleanly) to demonstrate every code smell described in Q2 and document concrete Before → After improvements.
+No legacy Java source file was provided in the workspace at the start of the exam task. A faithful baseline reference was created at [`legacy-baseline/com/se423l/resume/legacy/LegacyResumeScreener.java`](../legacy-baseline/com/se423l/resume/legacy/LegacyResumeScreener.java) (excluded from Maven `src/main/java` so the refactored project builds cleanly) to demonstrate every code smell described in Q2 and document concrete Before → After improvements.
 
 ## Identified Code Smells & Applied Refactorings
 
