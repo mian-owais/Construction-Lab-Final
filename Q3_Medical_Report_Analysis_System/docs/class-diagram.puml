@@ -1,0 +1,138 @@
+@startuml MedicalReportAnalysisClassDiagram
+title AI-Based Medical Report Analysis System (SE423L Q3)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "com.se423l.medical.model" {
+  enum ReportCategory {
+    BLOOD_TEST
+    RADIOLOGY
+    PATHOLOGY
+    UNKNOWN
+  }
+
+  enum ReportFormat {
+    TXT
+    CSV
+    JSON
+    +fromFileName(String): ReportFormat
+  }
+
+  enum SeverityLevel {
+    NORMAL
+    WARNING
+    CRITICAL
+  }
+
+  class AnalysisFinding {
+    -label: String
+    -detail: String
+    -severity: SeverityLevel
+  }
+
+  class MedicalReport {
+    -reportId: String
+    -patientId: String
+    -sourceFileName: String
+    -format: ReportFormat
+    -declaredCategory: ReportCategory
+    -rawContent: String
+    -extractedFields: Map<String, String>
+    -uploadedAt: Instant
+  }
+
+  class AnalysisResult {
+    -reportId: String
+    -patientId: String
+    -sourceFileName: String
+    -category: ReportCategory
+    -overallSeverity: SeverityLevel
+    -summary: String
+    -findings: List<AnalysisFinding>
+    -processedByThread: String
+    -processedAt: Instant
+    -durationMillis: long
+  }
+}
+
+package "com.se423l.medical.upload" {
+  interface ReportParser {
+    +supportedFormat(): ReportFormat
+    +parseFields(String): Map<String, String>
+  }
+
+  class TextReportParser implements ReportParser
+  class CsvReportParser implements ReportParser
+  class JsonReportParser implements ReportParser
+
+  class ReportUploadManager {
+    -parsers: Map<ReportFormat, ReportParser>
+    +registerParser(ReportParser): void
+    +uploadFromFile(Path): MedicalReport
+    +uploadFromContent(String, String): MedicalReport
+  }
+}
+
+package "com.se423l.medical.analysis" {
+  interface MedicalReportProcessor {
+    +getSupportedCategory(): ReportCategory
+    +canProcess(MedicalReport): boolean
+    +process(MedicalReport): AnalysisResult
+  }
+
+  abstract class AbstractMedicalReportProcessor implements MedicalReportProcessor {
+    +canProcess(MedicalReport): boolean
+    +process(MedicalReport): AnalysisResult
+    #extractFindings(MedicalReport): List<AnalysisFinding>
+    #buildSummary(MedicalReport, List<AnalysisFinding>, SeverityLevel): String
+    #computeOverallSeverity(List<AnalysisFinding>): SeverityLevel
+    #parseNumericField(MedicalReport, String): Optional<Double>
+  }
+
+  class BloodTestReportProcessor extends AbstractMedicalReportProcessor
+  class RadiologyReportProcessor extends AbstractMedicalReportProcessor
+  class PathologyReportProcessor extends AbstractMedicalReportProcessor
+
+  class ReportProcessorRegistry {
+    -processors: Map<ReportCategory, MedicalReportProcessor>
+    +register(MedicalReportProcessor): void
+    +resolveProcessor(MedicalReport): Optional<MedicalReportProcessor>
+    +createDefault(): ReportProcessorRegistry
+  }
+}
+
+package "com.se423l.medical.result" {
+  class ResultManager {
+    -resultsByReportId: Map<String, AnalysisResult>
+    -processingErrors: List<String>
+    +storeResult(AnalysisResult): void
+    +recordError(String, String): void
+    +getAllResults(): List<AnalysisResult>
+    +groupByCategory(): Map<ReportCategory, List<AnalysisResult>>
+    +countBySeverity(): Map<SeverityLevel, Long>
+  }
+}
+
+package "com.se423l.medical.service" {
+  class MedicalReportAnalysisService {
+    -uploadManager: ReportUploadManager
+    -processorRegistry: ReportProcessorRegistry
+    -resultManager: ResultManager
+    -workerThreadCount: int
+    +analyzeFilesConcurrently(List<Path>): List<AnalysisResult>
+  }
+}
+
+class Main
+
+ReportUploadManager o-- "1..*" ReportParser
+ReportUploadManager ..> MedicalReport : creates
+ReportProcessorRegistry o-- "1..*" MedicalReportProcessor
+MedicalReportAnalysisService --> ReportUploadManager
+MedicalReportAnalysisService --> ReportProcessorRegistry
+MedicalReportAnalysisService --> ResultManager
+MedicalReportAnalysisService ..> AnalysisResult : aggregates via ExecutorService
+ResultManager o-- "*" AnalysisResult
+AnalysisResult *-- "*" AnalysisFinding
+Main ..> MedicalReportAnalysisService : executes
+@enduml

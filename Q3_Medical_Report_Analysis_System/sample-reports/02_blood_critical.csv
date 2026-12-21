@@ -1,0 +1,7 @@
+metric,value
+report_id,BLD-102
+patient_id,P-202
+type,BLOOD_TEST
+hemoglobin,9.1 g/dL
+wbc,16.4 x10^9/L
+glucose,215 mg/dL

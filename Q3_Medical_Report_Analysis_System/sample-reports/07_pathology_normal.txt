@@ -1,0 +1,5 @@
+report_id: PTH-301
+patient_id: P-207
+type: PATHOLOGY
+specimen: Colon Biopsy
+diagnosis: Benign hyperplastic polyp; no evidence of dysplasia or malignancy.
