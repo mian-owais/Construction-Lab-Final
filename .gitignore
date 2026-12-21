@@ -1,0 +1,25 @@
+# Build outputs
+target/
+out/
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs and temp files
+*.log
+*.tmp
+
+# IDE & OS metadata
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# Local exam reference files (excluded from repository)
+SE423L_Manual_Final.pdf
+Report/
